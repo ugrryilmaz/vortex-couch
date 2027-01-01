@@ -1,11 +1,11 @@
-VORTEX COUCH     0.2.2     Windows x64
+VORTEX COUCH     0.2.3     Windows x64
 An unofficial desktop client for the live Pokémon Vortex website
 
 1. Close Vortex Couch completely before starting this build.
    In the portable folder, run VortexCouch.exe and keep its files together.
    Sunshine can launch that EXE directly. Use its folder as the working
    directory and Cover.png as the Moonlight cover image.
-   For the single EXE, run VortexCouch-0.2.2-Windows-x64.exe directly.
+   For the optional single EXE, run VortexCouch-0.2.3-Windows-x64.exe directly.
    It contains the runtime and app. No previous version is needed.
    This build is unsigned. Keep Windows protection on.
 
@@ -37,6 +37,12 @@ Login    F2 or Cross opens the keyboard. Square deletes, Triangle shifts,
          L1 switches symbols, R1 advances, Circle closes. Choose TR for Turkish.
 Explore  Use the live map's arrows or WASD and Space. Prefer native gamepad
          mode. System > Map input switches to WASD and Space for mapped input.
+         M or R3 (press the right stick) opens and closes the area Pokémon
+         list. Use Page Up / Page Down or L1 / R1 to scroll.
+         From Home press E or R1 for Explore panels, rankings and settings.
+         Use arrows or D-pad and Enter or Cross. Circle closes a panel.
+         On a fresh map wait for the clock before confirming a map icon.
+         Use keyboard and mouse for searches and sensitive account forms.
 Pages    Choose a control with arrows or D-pad. Tab/Shift+Tab or R2/L2 cycle
          through controls. Enter or Cross selects. Q/E or L1/R1 scroll.
          The red outline shows focus. A check marks a selected site choice.

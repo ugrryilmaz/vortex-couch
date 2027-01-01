@@ -44,7 +44,16 @@ import { clearArtwork } from "./Artwork";
 import { Desk } from "./Desk";
 import type { State } from "./surface";
 const api = window.couch;
-const groups = ["Home", "Battle", "Pokémon", "Market", "Social", "System"];
+const groups = [
+  "Home",
+  "Explore",
+  "Battle",
+  "Pokémon",
+  "Market",
+  "Social",
+  "System",
+];
+const systemTab = groups.indexOf("System");
 type Card = [string, typeof Orbit, string];
 const cards: Card[][] = [
   [
@@ -52,6 +61,14 @@ const cards: Card[][] = [
     ["My team", Users, "Manage your party"],
     ["Inventory", Backpack, "Balls, items & stones"],
     ["Pokédex", BookOpen, "Species index"],
+  ],
+  [
+    ["World map", Compass, "Explore on foot"],
+    ["Area Pokémon", Map, "Local map & spawns"],
+    ["Your Pokédex", BookOpen, "Regions & collections"],
+    ["Members", UsersRound, "Rankings & player lists"],
+    ["Graphics options", MonitorPlay, "Map quality"],
+    ["Account options", Settings2, "Privacy & notifications"],
   ],
   [
     ["Gym battles", Medal, "Challenge a leader"],
@@ -122,15 +139,16 @@ function App() {
   const activeInput = React.useRef<(k: string) => void>(() => {});
   const home = group === 0;
   const list = cards[group];
-  const system = group === 5,
+  const system = group === systemTab,
     cols = system ? 4 : 3;
   const change = (g: number) => {
-    G((g + 6) % 6);
+    G((g + groups.length) % groups.length);
     I(0);
     N("");
   };
   function choose(n: number) {
     if (s.loading) return;
+    I(n);
     const name = list[n][0];
     if (name === "Controls") return H(true);
     if (name === "Sign out") return confirmExit(true);
@@ -146,7 +164,10 @@ function App() {
     };
 
     if (commands[name]) api.send(commands[name]);
-    else api.send("open", name);
+    else {
+      if (name === "Sign in") change(0);
+      api.send("open", name);
+    }
   }
   function action(k: string) {
     if (s.signingOut) return;
@@ -208,7 +229,7 @@ function App() {
         stick = "";
         H(false);
       }
-      if (!v.playing && wasPlaying) {
+      if (!v.playing && wasPlaying && !v.signedIn) {
         G(0);
         I(0);
       }
@@ -343,7 +364,7 @@ function App() {
           {!s.playing && (
             <button
               onClick={() =>
-                s.signedIn ? change(5) : api?.send("open", "Sign in")
+                s.signedIn ? change(systemTab) : api?.send("open", "Sign in")
               }
             >
               <User />
@@ -400,6 +421,7 @@ function App() {
               return (
                 <button
                   key={name}
+                  aria-label={hero ? "Explore world map" : undefined}
                   className={
                     (hero ? "hero " : "card ") + (idx === n ? "selected" : "")
                   }
@@ -435,7 +457,11 @@ function App() {
             })}
           </section>
           <footer>
-            <button onClick={() => s.hasPage && api?.send("resume")}>
+            <button
+              onClick={() =>
+                s.hasPage ? api?.send("resume") : api?.send("open", "Sign in")
+              }
+            >
               {s.error ||
                 notice ||
                 (s.hasPage
@@ -485,7 +511,7 @@ function App() {
       {help && (
         <aside>
           <article>
-            <small>VORTEX COUCH / 0.2.1</small>
+            <small>VORTEX COUCH</small>
             <h2>Controls</h2>
             <p>
               Use the arrows or D-pad to move. Enter or ✕ selects. Tab and Shift
@@ -496,9 +522,9 @@ function App() {
               or move, then confirm Continue or Attack separately.
             </p>
             <p>
-              Explore uses the live map. Walk with arrows or WASD and use Space
-              to interact. Choose System → Map input for mapped controller
-              input.
+              Open Explore for map panels and settings. M or R3 toggles local
+              Pokémon. Scroll with PgUp / PgDn or L1 / R1. Move with arrows or
+              WASD and interact with Space.
             </p>
             <p>
               Esc / F1 or Options opens the menu. R / □ resumes from there or

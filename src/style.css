@@ -231,6 +231,7 @@ p {
 }
 .grid .card h2 {
   font-size: 1.75em;
+  line-height: 1.4;
 }
 section .selected,
 section button:focus-visible {

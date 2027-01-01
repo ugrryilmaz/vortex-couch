@@ -110,6 +110,148 @@
     Boolean(b.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING);
   const hasStats = (text) => /\b(?:level|lvl|hp)\b[.:\s]*\d/i.test(text);
 
+  // Accept only type labels from a move's own visible markup. No image
+  // paths, CSS URLs or arbitrary attributes leave the site view.
+  function moveHint(el) {
+    const type =
+      /^(?:type[-_ :]+)?(normal|fighting|flying|poison|ground|rock|bug|ghost|steel|fire|water|grass|electric|psychic|ice|dragon|dark|fairy)(?:[-_ ]type)?$/i;
+    for (const node of [
+      el,
+      ...el.querySelectorAll(
+        "[data-type],img,[title],[aria-label],[class*=type]",
+      ),
+    ]) {
+      if (!visible(node)) continue;
+      for (const value of [
+        node.dataset.type,
+        node.title,
+        node.alt,
+        node.getAttribute("aria-label"),
+        ...node.classList,
+      ]) {
+        const match = typeof value === "string" && type.exec(value.trim());
+        if (match) return match[1].toLowerCase();
+      }
+    }
+  }
+
+  // Both faces can repeat a name. A heading with management controls
+  // marks a new member even when two members have the same name.
+  function teamView(page, targets, headings, root, mediaFor) {
+    if (!/^\/team\/?$/i.test(location.pathname)) return;
+    const members = [];
+    const { actions, lines } = page;
+    const element = (a) => targets.get(a.id).el;
+    for (const a of actions) {
+      if (
+        a.type !== "button" ||
+        !/^(evolve\b|change .*attacks$|edit pok.mon)/i.test(a.label)
+      )
+        continue;
+      const heading = headings.findLast(
+        (h) =>
+          h.matches("h3,h4") &&
+          after(element(a), h) &&
+          !/^attacks:?$/i.test(caption(h)),
+      );
+      if (!heading || !caption(heading)) return;
+      if (heading !== members.at(-1)?.heading)
+        members.push({ heading, name: caption(heading), first: element(a) });
+    }
+    if (!members.length) return;
+    const starts = lines.flatMap((line, i) =>
+      /^level\s*:?\s*\d/i.test(line) ? [i] : [],
+    );
+    // Fall back to the generic reader when the site layout is ambiguous.
+    if (starts.length !== members.length) return;
+    const roster = members.map(({ name, heading, first }, i) => {
+      const stats = lines.slice(starts[i], starts[i + 1]);
+      let card = heading.parentElement;
+      while (card && card !== root && !card.contains(first))
+        card = card.parentElement;
+      const own = (el) =>
+        el &&
+        el !== root &&
+        !members.some((m, j) => j !== i && el.contains(m.first));
+      while (own(card?.parentElement) && !/\blevel\b/i.test(caption(card)))
+        card = card.parentElement;
+      if (own(card)) members[i].card = card;
+      const media =
+        actions.find(
+          (a) =>
+            a.media &&
+            a.label === name &&
+            (heading.contains(element(a)) ||
+              (own(card) && card.contains(element(a)))),
+        )?.media || mediaFor(heading, own(card) ? card : null);
+      const attackIndex = stats.findIndex((l) => /^attacks:?$/i.test(l));
+      const rows =
+        own(card) && attackIndex >= 0
+          ? [...card.querySelectorAll("li,tr,p,div,span")].filter(visible)
+          : [];
+      const moveHints =
+        attackIndex < 0
+          ? []
+          : stats.slice(attackIndex + 1).map((move) => {
+              const row = rows.find((el) => clean(el.textContent) === move);
+              return row ? moveHint(row) : undefined;
+            });
+      return { name, stats, media, moveHints };
+    });
+    const nameLinks = new Set();
+    for (const a of actions) {
+      const el = element(a);
+      if (/^view team$/i.test(a.label)) {
+        a.teamRole = "current";
+        continue;
+      }
+      if (/^(change team|saved teams)$/i.test(a.label)) {
+        a.teamRole = "nav";
+        continue;
+      }
+      let i = members.findIndex(({ card }) => card?.contains(el));
+      if (i < 0)
+        i = members.findLastIndex(
+          ({ heading }) => heading.contains(el) || after(el, heading),
+        );
+      if (i < 0) return;
+      const member = roster[i];
+      const slot =
+        a.type === "select" &&
+        [a.label, a.detail, el.options[0]?.label].some((text) =>
+          /^change slot$/i.test(text),
+        );
+      if (
+        !slot &&
+        a.label !== member.name &&
+        !/^(evolve\b|change .*attacks$|edit pok.mon)/i.test(a.label)
+      )
+        return;
+      a.member = i;
+      if (slot) a.label = "Change Slot";
+      if (a.label === member.name) {
+        member.media ??= a.media;
+        // Keep genuine detail links. Rotate controls only flip the original
+        // card, whose two faces are already visible in the local layout.
+        const link = el.closest("a[href]");
+        if (
+          link &&
+          link.origin === location.origin &&
+          (link.pathname !== location.pathname ||
+            link.search !== location.search) &&
+          !nameLinks.has(i + ":" + link.href)
+        ) {
+          nameLinks.add(i + ":" + link.href);
+          a.teamRole = "link";
+        } else a.teamRole = "face";
+      }
+    }
+    page.roster = roster;
+    page.teamNotes = lines
+      .slice(0, starts[0])
+      .filter((line) => !/rotate arrows/i.test(line));
+  }
+
   function snapshot() {
     if (
       !document.body ||
@@ -148,7 +290,11 @@
       visible(top) ||
       visible(bottom) ||
       visible(battleForm) ||
-      (visible(ajax) && /battle/i.test(location.pathname));
+      (visible(ajax) &&
+        /battle/i.test(location.pathname) &&
+        !/^\/(?:battle-search|special-battles|season-battle-tower)\/?$/i.test(
+          location.pathname,
+        ));
     const kind = result
       ? "result"
       : team
@@ -252,12 +398,15 @@
       if (!action.label || actions.length >= 400) return;
       let context = el.closest("h1,h2,h3,h4");
       if (kind === "page" && action.type === "button") {
-        context ??= headings.findLast((h) => after(el, h) && !h.contains(el));
+        if (!/^\/pokedex\/?$/i.test(location.pathname))
+          context ??= headings.findLast((h) => after(el, h) && !h.contains(el));
         if (context?.matches("h3,h4")) {
           const detail = caption(context);
           if (detail && detail !== action.label) action.detail = detail;
         }
       }
+      if (action.group === "Moves" && action.type === "choice")
+        action.moveHint = moveHint(mediaRoot);
       if (["button", "choice", "check"].includes(action.type))
         action.media = mediaFor(mediaRoot, context);
       const id = String(actions.length);
@@ -464,10 +613,17 @@
             !["button", "submit", "reset", "image"].includes(el.type)
           )
             continue;
-          const label =
+          let label =
             input && el.type !== "image"
               ? clean(el.value || (el.type === "submit" ? "Submit" : ""))
               : accessibleName(el);
+          if (kind === "page" && /[\uE000-\uF8FF]/.test(label)) {
+            const plain = label.replace(/[\uE000-\uF8FF]/g, "").trim();
+            label =
+              plain ||
+              clean(el.title) ||
+              (label.includes("\uf002") ? "Search" : "Action");
+          }
           let group;
           if (kind === "attack") {
             if (el.closest("#itemView") || /\buse (?:an? )?item/i.test(label))
@@ -496,6 +652,32 @@
       }
     }
     if (kind === "page") {
+      teamView(page, targets, headings, root, mediaFor);
+      collectionView(page, targets, headings, root, mediaFor, {
+        caption,
+        after,
+        linesOf,
+        skip,
+      });
+      // Change Attacks lists equipped moves with adjacent slot selectors,
+      // followed by moves for sale. Keep the association visible in both.
+      const offer = (a) =>
+        a.type === "button" &&
+        /\bPower\s*:.*\bPrice\s*:.*\bAccuracy\s*:/i.test(a.label);
+      if (!page.roster && actions.some(offer)) {
+        for (const [i, a] of actions.entries()) {
+          if (a.type !== "button") continue;
+          const slot = actions[i + 1];
+          const equipped =
+            slot &&
+            ["button", "select"].includes(slot.type) &&
+            [slot.label, slot.detail].some((l) => /^change slot$/i.test(l));
+          if (!equipped && !offer(a)) continue;
+          a.group = "Moves";
+          a.moveHint = moveHint(targets.get(a.id).el);
+          if (equipped) slot.label = "Change slot · " + a.label;
+        }
+      }
       // Read-only list/table entries may have an illustration with no button.
       // Associate a visible image with its own text or accessibility label.
       const lineMedia = {};
@@ -513,7 +695,14 @@
           continue;
         const row = item ? productRow : img.closest("tr,li,p,figure,.card");
         const name = clean(img.alt || img.title);
-        const text = row && root.contains(row) ? caption(row) : "";
+        // The notes omit buttons. Match inventory rows against the same
+        // rendered text even when multiple market links share the row.
+        const text =
+          row && root.contains(row)
+            ? productRow && /^\/inventory\/?$/i.test(location.pathname)
+              ? clean(linesOf(row, skip, 8).join(" "))
+              : caption(row)
+            : "";
         const index = page.lines.findIndex(
           (line, i) =>
             !lineMedia[i] && (line === text || (name && line === name)),
@@ -541,6 +730,16 @@
         }
       }
       if (Object.keys(lineMedia).length) page.lineMedia = lineMedia;
+      pageContext(page, targets, root, {
+        images,
+        visible,
+        caption,
+        clean,
+        linesOf,
+        controls,
+        secret,
+      });
+      pageLayout(page, targets, headings, { caption, after });
     }
     return {
       page,
@@ -731,6 +930,22 @@
       else el.value = value;
       el.dispatchEvent(new Event("input", { bubbles: true }));
       el.dispatchEvent(new Event("change", { bubbles: true }));
+    } else if (
+      current.page.kind === "page" &&
+      el.matches('a[target="_blank"]') &&
+      el.origin === location.origin &&
+      !el.username &&
+      !el.password
+    ) {
+      // Popups are blocked. Keep same-origin links in this view,
+      // preserving the site's click handler and cancellation.
+      const original = el.target;
+      el.target = "_self";
+      try {
+        el.click();
+      } finally {
+        el.target = original;
+      }
     } else el.click();
   });
   window.addEventListener(

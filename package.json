@@ -1,6 +1,6 @@
 {
   "name": "vortex-couch",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Unofficial couch browser for Pokémon Vortex",
   "main": "desktop/main.cjs",
   "directories": {
@@ -16,6 +16,9 @@
     "smoke": "npm run build && electron tests/smoke.cjs",
     "test:battle": "npm run build && electron tests/start-battle.cjs",
     "test:map": "npm run build && electron tests/map-performance.cjs",
+    "test:explore": "npm run build && electron tests/explore.cjs",
+    "test:roster": "npm run build && electron tests/roster.cjs",
+    "test:pages": "npm run build && electron tests/pages.cjs",
     "diagnose": "npm run build && node scripts/preload.cjs --local-test && electron . --vc-local-test",
     "test:diagnose": "npm run build && node scripts/preload.cjs --local-test && electron tests/local-check.cjs",
     "pack:exe": "npm run pack:win && node scripts/launcher.cjs"

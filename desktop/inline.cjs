@@ -61,7 +61,7 @@ function setup() {
   return veil.matches(":popover-open") && veil.offsetWidth >= innerWidth - 2;
 }
 
-// An image can occupy only one popover. Paint a second visible placement
+// An image can occupy only one popover. Paint additional visible placements
 // inside the same document without cloning the source or reading pixels.
 function paintMirror(img, canvas) {
   const ctx = canvas.getContext("2d");
@@ -78,8 +78,8 @@ function paintMirror(img, canvas) {
 document.addEventListener(
   "load",
   (event) => {
-    const canvas = mirrors.get(event.target);
-    if (canvas) paintMirror(event.target, canvas);
+    for (const [key, canvas] of mirrors)
+      if (elements.get(key) === event.target) paintMirror(event.target, canvas);
   },
   true,
 );
@@ -114,18 +114,18 @@ ipc.on("inline", (_, { id, seq, slots }) => {
         continue;
       let target = el;
       if (placed.has(el)) {
-        if (mirrored.has(el)) continue;
+        if (mirrored.has(key)) continue;
         const size = Math.min(512, Math.ceil(d * devicePixelRatio));
-        let canvas = mirrors.get(el);
+        let canvas = mirrors.get(key);
         if (!canvas || canvas.width !== size) {
           canvas?.remove();
           canvas = document.createElement("canvas");
           canvas.width = canvas.height = size;
           if (!paintMirror(el, canvas)) continue;
-          mirrors.set(el, canvas);
+          mirrors.set(key, canvas);
           veil.append(canvas);
         }
-        mirrored.add(el);
+        mirrored.add(key);
         target = canvas;
       } else if (!shown.has(el)) {
         if (el.hasAttribute("popover")) continue;
@@ -153,10 +153,10 @@ ipc.on("inline", (_, { id, seq, slots }) => {
         visible.push(key);
       }
     }
-    for (const [img, canvas] of mirrors) {
-      if (mirrored.has(img)) continue;
+    for (const [key, canvas] of mirrors) {
+      if (mirrored.has(key)) continue;
       canvas.remove();
-      mirrors.delete(img);
+      mirrors.delete(key);
     }
     for (const [el, vars] of shown) {
       if (placed.has(el)) continue;

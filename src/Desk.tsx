@@ -7,12 +7,20 @@ import {
   ChevronDown,
   Circle,
   ListFilter,
+  LockKeyhole,
+  ShoppingCart,
+  Tag,
+  Search,
+  Swords,
+  TriangleAlert,
   NotebookText,
   PencilLine,
   RefreshCcw,
 } from "lucide-react";
 import type { Surface, Action } from "./surface";
 import { Battle } from "./Battle";
+import { Roster, rosterActions } from "./Roster";
+import { MoveType, moveType } from "./MoveType";
 import "./desk.css";
 type Props = {
   surface: Surface;
@@ -63,17 +71,37 @@ function directional(id: string, key: string) {
   }
   return target;
 }
+function pageIcon(a: Action) {
+  if (a.disabled) return LockKeyhole;
+  if (a.selected) return Check;
+  if (a.type === "select") return ChevronDown;
+  if (a.type === "text") return PencilLine;
+  if (a.type === "check" || a.type === "choice") return Circle;
+  if (/^buy\b/i.test(a.label)) return ShoppingCart;
+  if (/^sell\b/i.test(a.label)) return Tag;
+  if (/^search$/i.test(a.label)) return Search;
+  if (/^battle\b/i.test(a.label)) return Swords;
+  return ArrowUpRight;
+}
 function Page({
   surface: s,
   active,
   onChoose,
   onFocus,
+  menu,
 }: {
   surface: Surface;
   active: string;
   onChoose: (a: Action) => void;
   onFocus: (id: string) => void;
+  menu: () => void;
 }) {
+  const locked =
+    !s.actions.length &&
+    s.lines.some((line) =>
+      /do not have access to social game features/i.test(line),
+    );
+  const training = s.actions.some((a) => a.section === "Training accounts");
   return (
     <div className="reader">
       <div className="reader-header">
@@ -85,13 +113,45 @@ function Page({
       </div>
       <div className="reader-area">
         {s.lines.length > 0 && (
-          <div className="reader-notes reader-scroll">
-            <NotebookText />
+          <div
+            className={"reader-notes reader-scroll" + (locked ? " locked" : "")}
+          >
+            {locked ? (
+              <>
+                <LockKeyhole />
+                <h3>Social features locked</h3>
+              </>
+            ) : training ? (
+              <h3>Training accounts</h3>
+            ) : (
+              <NotebookText />
+            )}
             {s.lines.map((line, i) => {
+              if (
+                training &&
+                /^(search|random|training accounts?|training account your pok.mon type options)$/i.test(
+                  line,
+                )
+              )
+                return null;
+              if (
+                /^item (bag price purchase|quantity buy sell)$/i.test(line) &&
+                s.actions.some((a) => a.unitPrice || a.column)
+              )
+                return null;
               const index = s.lineItems?.[i];
               const item = index == null ? undefined : s.actions[index];
               return (
-                <p key={i}>
+                <p
+                  key={i}
+                  className={
+                    /^Q\s*[-:]/i.test(line)
+                      ? "question"
+                      : line === s.alert
+                        ? "alert"
+                        : undefined
+                  }
+                >
                   <Artwork
                     label={item?.label ?? line}
                     media={s.lineMedia?.[i]}
@@ -102,42 +162,59 @@ function Page({
                 </p>
               );
             })}
+            {locked && <button onClick={menu}>Back to menu</button>}
           </div>
         )}
         {s.actions.length > 0 && (
           <div className="reader-actions reader-scroll">
-            {s.actions.map((a) => {
-              const Icon = a.selected
-                ? Check
-                : a.type === "select"
-                  ? ChevronDown
-                  : a.type === "text"
-                    ? PencilLine
-                    : a.type === "check" || a.type === "choice"
-                      ? Circle
-                      : ArrowUpRight;
+            {s.actions.map((a, i) => {
+              const Icon = pageIcon(a);
+              const context = [a.context, a.detail !== a.context && a.detail]
+                .filter(Boolean)
+                .join(" · ");
               return (
-                <button
-                  data-action={a.id}
-                  key={a.id}
-                  className={a.id === active ? "hot" : ""}
-                  disabled={a.disabled}
-                  onMouseMove={() => !a.disabled && onFocus(a.id)}
-                  onClick={() => onChoose(a)}
-                >
-                  <Artwork label={a.label} detail={a.detail} media={a.media} />
-                  <div>
-                    {a.label}
-                    {a.unitPrice ? (
-                      <p>
-                        {a.unitPrice} each{a.detail && ` · Qty ${a.detail}`}
-                      </p>
+                <React.Fragment key={a.id}>
+                  {a.section && a.section !== s.actions[i - 1]?.section && (
+                    <h3>{a.section}</h3>
+                  )}
+                  <button
+                    data-action={a.id}
+                    className={a.id === active ? "hot" : ""}
+                    disabled={a.disabled}
+                    onMouseMove={() => !a.disabled && onFocus(a.id)}
+                    onClick={() => onChoose(a)}
+                  >
+                    {a.group === "Moves" && moveType(a.label, a.moveHint) ? (
+                      <MoveType name={a.label} hint={a.moveHint} />
                     ) : (
-                      a.detail && <p>{a.detail}</p>
+                      <Artwork
+                        label={
+                          a.media &&
+                          a.context &&
+                          /^(buy|sell)$/i.test(a.column || "")
+                            ? a.context
+                            : a.label
+                        }
+                        detail={a.detail}
+                        media={a.media}
+                      />
                     )}
-                  </div>
-                  <Icon />
-                </button>
+                    <div>
+                      {a.label}
+                      {a.unitPrice ? (
+                        <p>
+                          {a.unitPrice} each{a.detail && ` · Qty ${a.detail}`}
+                        </p>
+                      ) : (
+                        context && <p>{context}</p>
+                      )}
+                      {a.disabled && !s.busy && (
+                        <p>{a.unavailable || "Unavailable"}</p>
+                      )}
+                    </div>
+                    <Icon />
+                  </button>
+                </React.Fragment>
               );
             })}
           </div>
@@ -155,11 +232,33 @@ export function Desk({
   refresh,
 }: Props) {
   usePageImages(s.rev);
-  const pickable = s.actions.filter((a) => !a.disabled);
+  const [member, setMember] = useState(0);
+  const index = s.roster?.[member] ? member : 0;
+  const actions = rosterActions(s, index);
+  const pickable = actions.filter((a) => !a.disabled);
   const [focus, F] = useState(""),
-    [editor, edit] = useState<Action | null>(null),
+    [editor, edit] = useState<(Action & { openedAt: string }) | null>(null),
     [pos, P] = useState(0),
     [hint, note] = useState("");
+  const [waiting, setWaiting] = useState("");
+  const [confirm, setConfirm] = useState<{
+    action: Action;
+    rev: string;
+    proceed: boolean;
+  } | null>(null);
+  useLayoutEffect(() => {
+    if (!waiting) return;
+    if (waiting !== s.rev) {
+      setWaiting("");
+      note("");
+      return;
+    }
+    const timeout = setTimeout(() => {
+      setWaiting("");
+      note("No visible change. Refresh to check.");
+    }, 2200);
+    return () => clearTimeout(timeout);
+  }, [waiting, s.rev]);
   const text = useRef<HTMLInputElement>(null);
   const active = pickable.some((a) => a.id === focus)
     ? focus
@@ -172,9 +271,13 @@ export function Desk({
   } | null>(null);
   const focusChange = (id: string) => {
     F(id);
-    note("");
+    if (id !== focus) note("");
   };
   useLayoutEffect(() => {
+    setConfirm(null);
+    // A reordered card can inherit a previous action's numeric ID.
+    // Return to a local selection before accepting another command.
+    if (s.roster && focus && !focus.startsWith("member-")) F("member-" + index);
     if (pending.current && s.rev !== pending.current.rev) {
       if (
         pending.current.next &&
@@ -197,13 +300,18 @@ export function Desk({
     }
     if (
       editor &&
-      !s.actions.some(
-        (a) =>
-          a.id === editor.id &&
-          a.label === editor.label &&
-          a.type === editor.type &&
-          JSON.stringify(a.options) === JSON.stringify(editor.options),
-      )
+      (editor.member !== undefined ||
+        editor.context ||
+        !s.actions.some(
+          (a) =>
+            a.id === editor.id &&
+            a.member === editor.member &&
+            a.context === editor.context &&
+            a.column === editor.column &&
+            a.label === editor.label &&
+            a.type === editor.type &&
+            JSON.stringify(a.options) === JSON.stringify(editor.options),
+        ))
     ) {
       edit(null);
     }
@@ -220,12 +328,29 @@ export function Desk({
         .querySelector(".vc-option.hot")
         ?.scrollIntoView({ block: "nearest" });
   }, [pos, editor]);
+  const openControls = (i: number) => {
+    setMember(i);
+    const first = rosterActions(s, i).find(
+      (b) => b.member === i && b.teamRole !== "member" && !b.disabled,
+    );
+    if (first) focusChange(first.id);
+  };
   const choose = (a: Action) => {
     if (s.submitting || s.busy || a.disabled) return;
     focusChange(a.id);
+    if (a.teamRole === "member" && a.member != null) {
+      if (a.member === index) openControls(a.member);
+      else setMember(a.member);
+      return;
+    }
+    if (waiting) return;
+    if (a.warning) {
+      setConfirm({ action: a, rev: s.rev, proceed: false });
+      return;
+    }
     if (a.type === "text" || a.type === "select") {
       P(Math.max(0, a.options?.indexOf(a.detail || "") ?? 0));
-      edit(a);
+      edit({ ...a, openedAt: s.rev });
       return;
     }
     const submit =
@@ -248,27 +373,54 @@ export function Desk({
       next: submit?.id,
       teamLabel: a.group === "Team" ? a.label : undefined,
     };
+    if (s.kind === "page" && a.type === "button") setWaiting(s.rev);
+    perform(a);
+  };
+  const resolveConfirm = (proceed: boolean) => {
+    setConfirm(null);
+    if (!proceed || !confirm || confirm.rev !== s.rev || s.busy || s.submitting)
+      return;
+    const a = pickable.find(
+      (a) =>
+        a.warning &&
+        a.id === confirm.action.id &&
+        a.member === confirm.action.member &&
+        a.label === confirm.action.label,
+    );
+    if (!a) return;
+    setWaiting(s.rev);
     perform(a);
   };
   const apply = (i = pos) => {
     if (!editor) return;
+    if (
+      (editor.member !== undefined || editor.context) &&
+      editor.openedAt !== s.rev
+    ) {
+      edit(null);
+      return;
+    }
     const a = pickable.find(
       (a) =>
         a.id === editor.id &&
+        a.member === editor.member &&
+        a.context === editor.context &&
+        a.column === editor.column &&
         a.type === editor.type &&
         JSON.stringify(a.options) === JSON.stringify(editor.options) &&
         a.label === editor.label,
     );
     if (a) {
       perform(a, a.type === "text" ? text.current?.value || "" : String(i));
-      note("Field updated");
+      if (s.roster) setWaiting(s.rev);
+      else note("Field updated");
     }
     edit(null);
   };
   const scroll = (down: boolean) => {
     const containers = Array.from(
       document.querySelectorAll<HTMLElement>(
-        ".reader-notes,.battle-controls,.battle-summary,.reader-actions",
+        ".roster-detail,.roster-list,.reader-notes,.battle-controls,.battle-summary,.reader-actions",
       ),
     );
     const part = containers.find((el) =>
@@ -280,6 +432,15 @@ export function Desk({
       part.scrollBy({ top: (down ? 1 : -1) * part.clientHeight * 0.75 });
   };
   activeInput.current = (k: string) => {
+    if (confirm) {
+      if (k === "Escape" || k === "F1") resolveConfirm(false);
+      else if (k === "Enter") resolveConfirm(confirm.proceed);
+      else if (k === "ArrowRight" || k === "ArrowLeft")
+        setConfirm({ ...confirm, proceed: k === "ArrowLeft" });
+      else if (k === "Tab" || k === "prev")
+        setConfirm({ ...confirm, proceed: !confirm.proceed });
+      return;
+    }
     if (editor) {
       if (k === "Escape" || k === "F1") edit(null);
       else if (k === "Enter") apply();
@@ -327,7 +488,17 @@ export function Desk({
       return;
     }
     if (k.startsWith("Arrow")) {
+      if (s.roster && action?.teamRole === "member" && k === "ArrowRight")
+        return openControls(action.member!);
       const next = directional(active, k);
+      if (
+        s.roster &&
+        k === "ArrowLeft" &&
+        action?.member !== undefined &&
+        action.teamRole !== "member" &&
+        (!next || next.startsWith("member-"))
+      )
+        return focusChange("member-" + index);
       if (next) focusChange(next);
       else if (k === "ArrowUp" || k === "ArrowDown") scroll(k === "ArrowDown");
     }
@@ -336,7 +507,13 @@ export function Desk({
   return (
     <>
       <div className="desk-body">
-        {s.kind === "page" ? <Page {...view} /> : <Battle {...view} />}
+        {s.roster ? (
+          <Roster {...view} actions={actions} index={index} />
+        ) : s.kind === "page" ? (
+          <Page {...view} menu={menu} />
+        ) : (
+          <Battle {...view} />
+        )}
       </div>
       <footer>
         <button onClick={menu}>
@@ -344,14 +521,16 @@ export function Desk({
         </button>
         <div className="desk-hint" role="status" aria-live="polite">
           {s.feedback ||
-            (s.busy
+            (s.busy || waiting
               ? "Waiting for Vortex…"
               : hint ||
-                (action?.type === "choice"
-                  ? "Choose first, then confirm"
-                  : !pickable.length
-                    ? "No available controls"
-                    : ""))}
+                (action?.teamRole === "member"
+                  ? "Select to view Pokémon"
+                  : action?.type === "choice"
+                    ? "Choose first, then confirm"
+                    : !pickable.length
+                      ? "Read only"
+                      : ""))}
         </div>
         <div>
           <kbd>{pad ? "L1 / R1" : "Q / E"}</kbd> Scroll
@@ -366,6 +545,46 @@ export function Desk({
           {pickable.length ? "Select" : "Menu"}
         </div>
       </footer>
+      {confirm && confirm.rev === s.rev && (
+        <aside
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="confirm-action"
+        >
+          <article className="vc-editor">
+            <small>
+              <TriangleAlert /> Confirm action
+            </small>
+            <h2 id="confirm-action">{confirm.action.label}?</h2>
+            <p>
+              {confirm.action.member != null
+                ? [
+                    s.roster?.[confirm.action.member]?.name,
+                    "#" + String(confirm.action.member + 1).padStart(2, "0"),
+                    s.roster?.[confirm.action.member]?.stats[0],
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")
+                : confirm.action.context || confirm.action.detail}
+            </p>
+            <p>This will send the action to Vortex.</p>
+            <div className="vc-editor-bottom">
+              <button
+                className={confirm.proceed ? "hot" : ""}
+                onClick={() => resolveConfirm(true)}
+              >
+                Continue
+              </button>
+              <button
+                className={confirm.proceed ? "" : "hot"}
+                onClick={() => resolveConfirm(false)}
+              >
+                Cancel
+              </button>
+            </div>
+          </article>
+        </aside>
+      )}
       {editor && (
         <aside>
           <article className="vc-editor">
@@ -377,7 +596,13 @@ export function Desk({
                   ? "EDIT FIELD"
                   : "CHOOSE OPTION"}
             </small>
-            <h2>{editor.label}</h2>
+            <h2>
+              {editor.label}
+              {editor.context && " · " + editor.context}
+              {s.roster &&
+                editor.member != null &&
+                " · " + s.roster[editor.member]?.name}
+            </h2>
             {editor.type === "text" ? (
               <input
                 aria-label={editor.label}

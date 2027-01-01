@@ -102,6 +102,57 @@ main.desk .desk-body {
 .reader-actions:only-child {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+.reader-actions > h3 {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  grid-column: 1 / -1;
+  font-size: 0.82em;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0.6em 0 0;
+}
+.reader-actions > h3:first-child {
+  margin-top: 0;
+}
+.reader-actions > h3::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+}
+.reader-notes .question,
+.reader-notes .alert {
+  font-weight: 800;
+  color: var(--accent);
+  margin-bottom: 0.3em;
+}
+.reader-notes.locked {
+  width: min(100%, 34em);
+  margin: auto;
+  text-align: center;
+  padding: 2em;
+}
+.reader-notes.locked > svg {
+  width: 2em;
+  height: 2em;
+}
+.reader-notes h3 {
+  margin: 0 0 0.6em;
+  color: var(--accent);
+}
+.reader-notes.locked button {
+  border: 2px solid var(--focus);
+  border-radius: 0.6em;
+  padding: 0.6em 1.4em;
+  background: var(--tint);
+}
+.vc-editor-bottom button.hot {
+  outline: 0.15em solid var(--focus);
+  outline-offset: 0.15em;
+}
 .reader-actions button,
 .vc-options .vc-option {
   display: flex;

@@ -54,7 +54,7 @@ function fixture(url, verification = false) {
       '<h2>Inventory</h2><input name="token" type="hidden" value="PRIVATE"><label>Search items <input type="search"></label><select aria-label="Pocket"><option>All</option><option>Balls</option><option>Stones</option></select><button onclick="document.title=\'Filter\'">Apply filters</button>',
     "/pokedex/": `<h2>Archive</h2><p>${marker("#ff8a4f")}Sample entry</p>`,
     "/gyms/":
-      '<h2>Gym battles</h2><a href="#">Indigo</a><a href="/battle-gym/Brock">Brock</a>',
+      '<h2>Gym battles</h2><a href="#">Indigo</a><a href="#">Johto</a><a href="/battle-gym/Brock">Brock</a>',
   };
   return (
     '<!doctype html><html><head><meta charset="utf-8"><title>Fixture</title></head><body><nav>OLD NAV</nav><main id="content">' +

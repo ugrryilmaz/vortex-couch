@@ -3,6 +3,10 @@ const { ipcRenderer: ipc } = require("electron");
 const send = (...args) => ipc.send("pad", ...args);
 const onMap = () => ["/map/live", "/map/live/"].includes(location.pathname);
 let ready = false;
+const areaControls = createAreaControls({
+  enabled: () => active && ready && onMap() && document.hasFocus(),
+  send,
+});
 function inspect() {
   const visible = (el) =>
     el &&
@@ -12,7 +16,7 @@ function inspect() {
     onMap() &&
     ![
       ...document.querySelectorAll(
-        "input[type=password],#battleForm,#attackSelection,#battleScene,#ajax [name=attack]",
+        "input[type=password]:not(#sidebar #optionsTabContent #changePass input),#loginForm input[type=password],#battleForm,#attackSelection,#battleScene,#ajax [name=attack]",
       ),
     ].some(visible) &&
     [
@@ -27,6 +31,7 @@ function inspect() {
     ready = map;
     ipc.send("map-ready", ready);
   }
+  if (map) areaControls.sync();
 }
 ipc.on("inspect", () => {
   ready = false;
@@ -34,6 +39,7 @@ ipc.on("inspect", () => {
 });
 let active = false,
   nativeMap = true,
+  waitForRelease = false,
   previous = null,
   held = new Set(),
   raf = 0;
@@ -43,18 +49,23 @@ function release() {
   previous = null;
 }
 ipc.on("pause", () => {
+  areaControls.pause();
   active = false;
   release();
   cancelAnimationFrame(raf);
 });
-ipc.on("activate", (_, mode) => {
+ipc.on("activate", (_, mode, card) => {
   nativeMap = mode === "native";
+  waitForRelease = !!card;
   release();
   active = true;
+  areaControls.sync();
+  areaControls.open(card);
   cancelAnimationFrame(raf);
   raf = requestAnimationFrame(frame);
 });
 window.addEventListener("blur", release);
+window.addEventListener("focus", areaControls.sync);
 window.addEventListener(
   "keydown",
   (e) => {
@@ -147,7 +158,23 @@ function frame() {
     }
     return;
   }
-  if (!onMap() || nativeMap) return;
+  if (!onMap()) return;
+  if (fire[11]) areaControls.toggle();
+  if (fire[4] || fire[5]) areaControls.scroll(fire[4] ? -1 : 1);
+  const panelKey = [12, 13, 14, 15, 1, 0].find((i) => fire[i]);
+  const handled =
+    panelKey !== undefined &&
+    areaControls.input(
+      {
+        12: "ArrowUp",
+        13: "ArrowDown",
+        14: "ArrowLeft",
+        15: "ArrowRight",
+        1: "Back",
+        0: "Enter",
+      }[panelKey],
+    );
+  if (nativeMap) return;
   const [x, y] = pad.axes;
   const dirs = [
     y < -0.52 || buttons[12],
@@ -156,6 +183,16 @@ function frame() {
     x > 0.52 || buttons[15],
     buttons[0],
   ];
+  if (handled || areaControls.panelActive()) {
+    waitForRelease = true;
+    for (const key of held) send("up", key);
+    held.clear();
+    return;
+  }
+  if (waitForRelease) {
+    if (dirs.some(Boolean)) return;
+    waitForRelease = false;
+  }
   ["W", "S", "A", "D", "Space"].forEach((key, i) => {
     if (dirs[i] && !held.has(key)) {
       held.add(key);

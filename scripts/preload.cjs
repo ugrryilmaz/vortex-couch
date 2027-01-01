@@ -4,7 +4,22 @@ const path = require("node:path");
 const files = ["auth", "keyboard", "inline", "surface", "pad"].map(
   (name) =>
     "(() => {\n" +
-    fs.readFileSync(path.resolve("desktop", name + ".cjs"), "utf8") +
+    (name === "surface"
+      ? ["page-context", "collection", "page-layout", name]
+      : name === "pad"
+        ? ["map-panels", "area", name]
+        : [name]
+    )
+      .map(
+        (part) =>
+          (part === "area"
+            ? "const areaCss = " +
+              JSON.stringify(fs.readFileSync("desktop/area.css", "utf8")) +
+              ";\n"
+            : "") +
+          fs.readFileSync(path.resolve("desktop", part + ".cjs"), "utf8"),
+      )
+      .join("\n") +
     "\n})();",
 );
 const local = process.argv.includes("--local-test");

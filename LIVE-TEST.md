@@ -1,6 +1,6 @@
 # Vortex Windows Client • local handoff
 
-This is Vortex Couch 0.2.2 with development-only diagnostics. The user reports two live failures. Continue briefly flickers and leaves the team screen in place even after a different team member is selected. Buying a Poké Ball in Pokémart does not work. The user wants real Windows testing with keyboard first, then DualSense. Neither issue is confirmed fixed. Use Turkish for the conversation and English in the app.
+This is Vortex Couch 0.2.3 with development-only diagnostics. The user reports two live failures. Continue briefly flickers and leaves the team screen in place even after a different team member is selected. Buying a Poké Ball in Pokémart does not work. The user wants real Windows testing with keyboard first, then DualSense. Neither issue is confirmed fixed. Use Turkish for the conversation and English in the app.
 
 ## Start here
 

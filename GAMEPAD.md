@@ -6,6 +6,11 @@
 | Select | Enter or Space | Cross |
 | Back | Esc | Circle |
 | Menu | F1 | Options |
+| Explore tab from Home | E | R1 |
+| Select a highlighted map panel control | Arrows, Enter | D-pad, Cross |
+| Close a map panel | F1 to menu | Circle |
+| Toggle area Pokémon in Explore | M | R3 (press right stick) |
+| Scroll the area list | Page Up / Page Down | L1 / R1 |
 | Help | H | Triangle |
 | Switch tabs or scroll | Q / E | L1 / R1 |
 | Cycle actions | Shift + Tab / Tab | L2 / R2 |

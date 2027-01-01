@@ -10,6 +10,14 @@ const path = require("node:path"),
   fs = require("node:fs");
 const { openFullscreen, toggleFullscreen } = require("./window.cjs");
 const { allowed, destination, isMap, login, logout } = require("./policy.cjs");
+const mapCards = new Map([
+  ["World map", "world"],
+  ["Area Pokémon", "area"],
+  ["Your Pokédex", "pokedex"],
+  ["Members", "members"],
+  ["Account options", "options"],
+  ["Graphics options", "graphics"],
+]);
 const file = (n) => path.join(__dirname, n);
 const prefs = {
   contextIsolation: true,
@@ -163,7 +171,8 @@ else
       last = "",
       view = "pending",
       surface = null;
-    let authKey,
+    let mapCard = null,
+      authKey,
       epoch = 0,
       committed = false,
       awaiting = "",
@@ -279,7 +288,10 @@ else
       if (remote && !wasRemote) {
         layout();
         web.focus();
-        if (!compare) web.send("activate", mode);
+        if (!compare) {
+          web.send("activate", mode, view === "map" ? mapCard : null);
+          mapCard = null;
+        }
       }
       if (!remote && wasRemote && !web.isDestroyed()) web.send("pause");
       if (!remote && !battle.sending && win.isFocused() && !shell.isFocused())
@@ -287,6 +299,7 @@ else
       notify();
     }
     function home() {
+      mapCard = null;
       battle.clear();
       deferred = null;
       if (view === "map" && game.getVisible())
@@ -342,10 +355,19 @@ else
       }, 25000);
     }
     function navigate(name, background = false) {
-      const url = destination(name);
+      const target = mapCards.get(name);
+      const url = destination(target ? "Explore" : name);
       if (!url) return;
+      const resumeMap =
+        signedIn &&
+        committed &&
+        !authRequested &&
+        view === "map" &&
+        isMap(web.getURL());
+      mapCard = target ? { target, fresh: !resumeMap } : null;
       last = name;
       playing = !background;
+      if (resumeMap && (target || name === "Explore")) return display();
       pending();
       web.loadURL(url).catch((e) => {
         if (
@@ -385,6 +407,7 @@ else
         e.url === "about:blank"
       )
         return;
+      if (!isMap(e.url)) mapCard = null;
       if (login(e.url) || logout(e.url)) clearSessionView();
       if (logout(e.url)) {
         signingIn = false;
@@ -770,7 +793,11 @@ else
           signingIn = false;
         }
         deferred =
-          !signedIn && arg !== "Sign in" && destination(arg) ? arg : null;
+          !signedIn &&
+          arg !== "Sign in" &&
+          (destination(arg) || mapCards.has(arg))
+            ? arg
+            : null;
         return navigate(deferred ? "Sign in" : arg);
       }
       if (cmd === "resume" && hasPage) {
@@ -800,6 +827,48 @@ else
       if (cmd === "home") return home();
       if (compare) return;
       if (cmd === "fullscreen") return fullscreen();
+      if (cmd === "area" || cmd === "area-hover") {
+        const { scale, top, icon } = keyCode || {};
+        if (
+          view !== "map" ||
+          !signedIn ||
+          !isMap(web.getURL()) ||
+          !web.isFocused() ||
+          !["area", "graphics"].includes(icon) ||
+          !Number.isFinite(top) ||
+          Math.abs(top - 68) > 6 ||
+          !Number.isFinite(scale) ||
+          scale < 0.95 ||
+          scale > 3
+        )
+          return;
+        const { width, height } = game.getBounds();
+        const x = Math.round(width - 12 * scale),
+          y = Math.round(top + (icon === "graphics" ? 59 : 83) * scale);
+        if (
+          width < 960 ||
+          height <= y ||
+          width !== keyCode.width ||
+          height !== keyCode.height
+        )
+          return;
+        if (cmd === "area-hover") {
+          web.sendInputEvent({ type: "mouseMove", x, y });
+          return;
+        }
+        const point = { x, y, button: "left", clickCount: 1 };
+        web.sendInputEvent({ type: "mouseDown", ...point });
+        // Keep the press visible to the native map's frame-based input.
+        setTimeout(() => {
+          if (
+            !web.isDestroyed() &&
+            committed &&
+            web.mainFrame === e.senderFrame
+          )
+            web.sendInputEvent({ type: "mouseUp", ...point });
+        }, 95);
+        return;
+      }
       if (view === "auth" && cmd === "submit") {
         for (const type of ["keyDown", "char", "keyUp"])
           web.sendInputEvent({

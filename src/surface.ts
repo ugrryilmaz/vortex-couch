@@ -3,9 +3,17 @@ export type Action = {
   label: string;
   media?: string;
   detail?: string;
+  context?: string;
+  column?: string;
+  section?: string;
+  unavailable?: string;
+  warning?: boolean;
   unitPrice?: string;
   inBag?: string;
   group?: string;
+  moveHint?: string;
+  member?: number;
+  teamRole?: "nav" | "current" | "face" | "link" | "member";
   type: "button" | "choice" | "text" | "select" | "check";
   selected?: boolean;
   disabled?: boolean;
@@ -16,6 +24,14 @@ export type Surface = {
   kind: "page" | "team" | "attack" | "turn" | "result";
   title: string;
   lines: string[];
+  collection?: boolean;
+  roster?: {
+    name: string;
+    stats: string[];
+    media?: string;
+    moveHints?: (string | undefined)[];
+  }[];
+  teamNotes?: string[];
   lineMedia?: Record<number, string>;
   lineItems?: Record<number, number>;
   actions: Action[];

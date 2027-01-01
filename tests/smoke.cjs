@@ -289,6 +289,12 @@ app
     );
     await key("Enter");
     await see("Select an Attack");
+    assert.deepEqual(
+      await js(
+        '[...document.querySelectorAll(".battle-option .move-type")].map(icon=>icon.dataset.element)',
+      ),
+      ["normal", "flying", "ground", "normal"],
+    );
     await until(() =>
       js('document.getElementById("root").dataset.inline==="1"'),
     );
@@ -380,6 +386,8 @@ app
     console.log("PASS: keyboard text, select, button, hidden inputs");
     await key("Escape");
     await key("E");
+    await see("Area Pokémon");
+    await key("E");
     await key("Enter");
     await see("Indigo");
     assert.equal(await js("document.hasFocus()"), true);
@@ -395,6 +403,10 @@ app
     await wait(250);
     await press(15);
     await until(() =>
+      js('document.querySelector(".hot")?.innerText.includes("Johto")'),
+    );
+    await press(13);
+    await until(() =>
       js('document.querySelector(".hot")?.innerText.includes("Brock")'),
     );
     await press(9);
@@ -404,6 +416,12 @@ app
     await press(1);
     await see("Resume last screen");
     console.log("PASS: standard gamepad d-pad, Options, resume, circle");
+    await until(() =>
+      js(
+        'document.querySelector(".card.selected h2")?.innerText==="Gym battles"',
+      ),
+    );
+    await key("Escape");
     await key("Down");
     await key("Right");
     await key("Right");

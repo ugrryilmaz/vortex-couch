@@ -1,0 +1,197 @@
+.roster {
+  display: grid;
+  height: 100%;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 1em;
+}
+.roster-bar,
+.roster-bar h2,
+.roster-bar nav,
+.roster button {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+}
+.roster-bar {
+  justify-content: space-between;
+  padding: 0 0.35em;
+}
+.roster-bar h2,
+.roster-detail h3 {
+  font: 700 2.25em/1.1 "Barlow Condensed";
+  margin: 0;
+  letter-spacing: 0;
+}
+.roster-bar h2 svg {
+  width: 0.94em;
+  height: 0.94em;
+}
+.roster svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.roster-bar nav {
+  font-size: 0.95em;
+  gap: 0.6em;
+}
+.roster-bar nav > * {
+  font-weight: 800;
+  border: 1px solid var(--line);
+  padding: 0.65em 1em;
+  border-radius: 0.65em;
+  background: var(--panel);
+  color: var(--ink);
+}
+.roster-bar nav > span {
+  background: var(--tint);
+  border-color: transparent;
+  color: var(--accent);
+}
+.roster-bar nav svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+.roster-body {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  gap: 1em;
+  min-height: 0;
+}
+.roster-list {
+  padding: 0.36em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.52em;
+}
+.roster-list button,
+.roster-controls button {
+  border-radius: 0.8em;
+  padding: 0.57em 0.95em;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  width: 100%;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.roster-list button {
+  flex-shrink: 0;
+  min-height: 4em;
+}
+.roster-list button[aria-pressed="true"] {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.roster-number {
+  font-size: 0.83em;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.roster-list .art-disc {
+  width: 2.8em;
+  height: 2.8em;
+}
+.roster button > svg:last-child {
+  margin-left: auto;
+  width: 1.05em;
+}
+.roster button > span > span {
+  display: block;
+  font-size: 0.81em;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 0.12em;
+}
+.roster-detail {
+  background: var(--panel);
+  margin: 0.35em;
+  border: 1px solid var(--line);
+  border-radius: 1em;
+  padding: 1.1em 1.4em;
+  overflow-wrap: anywhere;
+}
+.roster-detail h3 {
+  font-size: 2em;
+}
+.roster-detail small {
+  margin: 1.35em 0 0.7em;
+  font-size: 0.78em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.roster-detail p {
+  margin: 0 0 0.7em;
+  color: var(--accent);
+}
+.roster-stats {
+  display: flex;
+  gap: 0.6em 1.35em;
+  flex-wrap: wrap;
+  color: var(--muted);
+  margin-top: 0.4em;
+}
+.roster-moves,
+.roster-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65em;
+}
+.roster-moves > span {
+  padding: 0.56em 0.8em;
+  border-radius: 0.46em;
+  background: var(--canvas);
+}
+.roster-controls {
+  padding: 0.3em;
+  margin: -0.3em;
+}
+.roster-controls button {
+  background: var(--raised);
+  min-height: 3.3em;
+}
+.roster button.hot {
+  outline: 0.16em solid var(--focus);
+  outline-offset: 0.12em;
+}
+.roster button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.roster button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+/* Keep the filters and page links on one D-pad row. Desk scrolls each
+   focused control into view, including links beyond the right edge. */
+.collection {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6em;
+}
+.collection .roster-bar h2 {
+  white-space: nowrap;
+  gap: 0.4em;
+  font-size: 2em;
+}
+.collection .roster-bar nav {
+  min-width: 0;
+  align-items: stretch;
+  padding: 0.4em;
+  gap: 0.5em;
+}
+.collection .roster-bar nav button {
+  flex: none;
+  padding: 0.45em 0.75em;
+  white-space: nowrap;
+}
+.collection .roster-detail {
+  padding: 0.9em 1.15em;
+}
+.collection .roster-detail small {
+  margin: 1em 0 0.65em;
+}
+.collection .roster-controls button[data-warning] {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--panel));
+  background: var(--tint);
+  color: var(--accent);
+}

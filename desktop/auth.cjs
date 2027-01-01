@@ -292,7 +292,17 @@
       [...document.querySelectorAll('#loginForm input[type="password"]')].find(
         inLogin,
       ) ||
-      [...document.querySelectorAll('input[type="password"]')].find(inLogin);
+      [...document.querySelectorAll('input[type="password"]')].find((el) => {
+        // The signed-in map also has account settings with password fields.
+        // Keep them on the site and outside all sign-in handling.
+        if (
+          /^\/map\/live\/?$/.test(location.pathname) &&
+          el.closest("#sidebar #optionsTabContent form#changePass") &&
+          !el.closest("#loginForm")
+        )
+          return false;
+        return inLogin(el);
+      });
     const show = !!password;
     if (!active && !show) return confirmSession();
 

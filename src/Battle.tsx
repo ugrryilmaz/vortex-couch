@@ -1,4 +1,5 @@
 import { Artwork } from "./Artwork";
+import { MoveType, moveType } from "./MoveType";
 import {
   ArrowRight,
   Backpack,
@@ -138,19 +139,25 @@ export function Battle({ surface, active, onChoose, onFocus }: BattleProps) {
                     onClick={() => onChoose(a)}
                     onMouseMove={() => !a.disabled && !busy && onFocus(a.id)}
                   >
-                    {(a.media ||
-                      (toggle && ["Team", "Items"].includes(name))) && (
-                      <Artwork
-                        label={a.label}
-                        media={a.media}
-                        kind={
-                          name === "Team"
-                            ? "pokemon"
-                            : name === "Items"
-                              ? "items"
-                              : undefined
-                        }
-                      />
+                    {name === "Moves" &&
+                    toggle &&
+                    moveType(a.label, a.moveHint) ? (
+                      <MoveType name={a.label} hint={a.moveHint} />
+                    ) : (
+                      (a.media ||
+                        (toggle && ["Team", "Items"].includes(name))) && (
+                        <Artwork
+                          label={a.label}
+                          media={a.media}
+                          kind={
+                            name === "Team"
+                              ? "pokemon"
+                              : name === "Items"
+                                ? "items"
+                                : undefined
+                          }
+                        />
+                      )
                     )}
                     <span>
                       <span className="battle-label">{a.label}</span>
