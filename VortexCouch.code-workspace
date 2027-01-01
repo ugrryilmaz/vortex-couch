@@ -1,0 +1,10 @@
+{
+  "folders": [{ "name": "vortex windows client", "path": "." }],
+  "settings": {
+    "files.exclude": {
+      "**/node_modules": true,
+      "**/dist": true,
+      "**/release": true
+    }
+  }
+}

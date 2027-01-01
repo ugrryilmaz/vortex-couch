@@ -1,0 +1,132 @@
+/* The panel is a sibling of body, outside the original sign-in form. */
+html.vc-auth.vc-osk::after {
+  display: none !important;
+}
+html.vc-auth.vc-osk::before {
+  top: calc(20vh - 8rem) !important;
+}
+html.vc-auth.vc-osk body::before {
+  top: calc(20vh - 5rem) !important;
+  font-size: 6.4rem !important;
+}
+html.vc-auth.vc-osk body::after {
+  top: calc(20vh + 3rem) !important;
+}
+html.vc-auth.vc-osk .vc-form {
+  top: calc(20vh - 9.8rem) !important;
+  height: 19.6rem !important;
+}
+html.vc-auth.vc-osk .vc-form::before {
+  top: 1.4rem !important;
+}
+html.vc-auth.vc-osk .vc-form::after {
+  top: 10rem !important;
+}
+html.vc-auth.vc-osk .vc-form .vc-username {
+  top: 4rem !important;
+}
+html.vc-auth.vc-osk .vc-form .vc-password {
+  top: 12.6rem !important;
+}
+html.vc-auth.vc-osk .vc-form .vc-submit {
+  display: none !important;
+}
+
+html.vc-auth.vc-osk > .vc-keyboard,
+html.vc-auth.vc-osk > .vc-keyboard * {
+  all: initial !important;
+  box-sizing: border-box !important;
+  font:
+    600 1.25rem/1.15 "Segoe UI",
+    Arial,
+    sans-serif !important;
+  color: var(--vc-ink) !important;
+  user-select: none !important;
+  display: flex !important;
+}
+html.vc-auth.vc-osk > .vc-keyboard *::before,
+html.vc-auth.vc-osk > .vc-keyboard *::after,
+html.vc-auth.vc-osk > .vc-keyboard::before,
+html.vc-auth.vc-osk > .vc-keyboard::after {
+  display: none !important;
+}
+html.vc-auth.vc-osk > .vc-keyboard {
+  position: fixed !important;
+  z-index: 2147483647 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 59vh !important;
+  flex-direction: column !important;
+  gap: 0.72rem !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--vc-surface) !important;
+  border-top: 0.2rem solid var(--vc-red) !important;
+}
+html.vc-auth.vc-osk > .vc-keyboard > .vc-keys-header,
+html.vc-auth.vc-osk > .vc-keyboard > .vc-keys-row {
+  width: 82rem !important;
+  gap: 0.8rem !important;
+}
+html.vc-auth.vc-osk > .vc-keyboard > .vc-keys-header {
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin-bottom: 0.35rem !important;
+}
+html.vc-auth.vc-osk .vc-keyboard .vc-keys-header span {
+  white-space: pre !important;
+  color: var(--vc-muted) !important;
+}
+html.vc-auth.vc-osk .vc-keyboard .vc-keys-header span:first-child {
+  color: var(--vc-focus) !important;
+  text-transform: uppercase !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.1rem !important;
+}
+html.vc-auth.vc-osk .vc-keyboard .vc-keys-row {
+  height: 4.72rem !important;
+}
+html.vc-auth.vc-osk .vc-keyboard .vc-keys-row .vc-key {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 2rem !important;
+  background: var(--vc-panel) !important;
+  box-shadow: inset 0 0 0 1px var(--vc-border) !important;
+  border-radius: 0.85rem !important;
+  cursor: pointer !important;
+}
+html.vc-auth.vc-osk .vc-keyboard .vc-key[data-cmd] {
+  background: #3d3e40 !important;
+  font-size: 1.48rem !important;
+  font-weight: 700 !important;
+}
+html.vc-auth.vc-osk .vc-keyboard .vc-key[data-cmd="erase"] {
+  font-size: 2rem !important;
+}
+html.vc-auth.vc-osk .vc-keyboard .vc-key[data-cmd="space"] {
+  flex-grow: 2.8 !important;
+}
+html.vc-auth.vc-osk .vc-keyboard .vc-key[data-cmd="done"] {
+  color: var(--vc-ink) !important;
+  background: var(--vc-red) !important;
+  box-shadow: inset 0 0 0 1px var(--vc-red-border) !important;
+}
+html.vc-auth.vc-osk .vc-keyboard .vc-key[aria-pressed="true"] {
+  color: var(--vc-ink) !important;
+  background: #51292e !important;
+  box-shadow: inset 0 0 0 0.14rem var(--vc-focus) !important;
+}
+html.vc-auth.vc-osk .vc-keyboard .vc-keys-row .vc-key:hover {
+  outline: 0.16rem solid var(--vc-focus) !important;
+  outline-offset: -0.16rem !important;
+}
+html.vc-auth.vc-osk .vc-keyboard .vc-keys-row .vc-key[data-cmd="done"]:hover {
+  background: var(--vc-red-dark) !important;
+}
+html.vc-auth.vc-osk .vc-keyboard .vc-keys-row .vc-key[aria-current="true"] {
+  outline: 0.2rem solid var(--vc-focus) !important;
+  outline-offset: 0.16rem !important;
+}

@@ -1,0 +1,89 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Install dependencies",
+      "type": "shell",
+      "command": "npm",
+      "problemMatcher": [],
+      "args": [
+        "ci"
+      ],
+      "windows": {
+        "command": "npm.cmd"
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      }
+    },
+    {
+      "label": "First run - diagnose Vortex Couch",
+      "type": "shell",
+      "problemMatcher": [],
+      "command": "npm",
+      "args": [
+        "run",
+        "diagnose"
+      ],
+      "windows": {
+        "command": "npm.cmd"
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "dependsOn": "Install dependencies"
+    },
+    {
+      "label": "Launch Vortex Couch",
+      "type": "shell",
+      "problemMatcher": [],
+      "command": "npm",
+      "args": [
+        "run",
+        "start"
+      ],
+      "windows": {
+        "command": "npm.cmd"
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      }
+    },
+    {
+      "label": "Test desktop offline",
+      "type": "shell",
+      "problemMatcher": [],
+      "command": "npm",
+      "args": [
+        "run",
+        "smoke"
+      ],
+      "windows": {
+        "command": "npm.cmd"
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      }
+    },
+    {
+      "label": "Package Windows x64",
+      "type": "shell",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [],
+      "command": "npm",
+      "args": [
+        "run",
+        "pack:win"
+      ],
+      "windows": {
+        "command": "npm.cmd"
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      }
+    }
+  ]
+}

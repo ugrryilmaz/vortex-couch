@@ -1,0 +1,45 @@
+{
+  "name": "vortex-couch",
+  "version": "0.2.2",
+  "description": "Unofficial couch browser for Pokémon Vortex",
+  "main": "desktop/main.cjs",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && vite build --base=./ && node scripts/preload.cjs",
+    "start": "npm run build && electron .",
+    "preview": "vite",
+    "test": "npm run build && node --test tests/*.test.cjs",
+    "pack:win": "npm run build && node scripts/package.cjs",
+    "format": "prettier --write desktop src scripts tests",
+    "smoke": "npm run build && electron tests/smoke.cjs",
+    "test:battle": "npm run build && electron tests/start-battle.cjs",
+    "test:map": "npm run build && electron tests/map-performance.cjs",
+    "diagnose": "npm run build && node scripts/preload.cjs --local-test && electron . --vc-local-test",
+    "test:diagnose": "npm run build && node scripts/preload.cjs --local-test && electron tests/local-check.cjs",
+    "pack:exe": "npm run pack:win && node scripts/launcher.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^6.0.3",
+    "@fontsource/manrope": "^6.0.1",
+    "lucide-react": "^1.98.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@electron/asar": "^4.3.4",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "electron": "^45.8.3",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "productName": "Vortex Couch",
+  "private": true
+}

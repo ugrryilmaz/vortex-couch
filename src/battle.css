@@ -1,0 +1,247 @@
+.battle {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 2em;
+  padding-block: 0.6em;
+  overflow-wrap: anywhere;
+}
+.battle-controls,
+.battle-summary {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #95898d transparent;
+}
+.battle-summary {
+  position: relative;
+  isolation: isolate;
+  padding: 1.65em;
+  display: flex;
+  flex-direction: column;
+  gap: 1.45em;
+  border-radius: 1.25em;
+  background: linear-gradient(152deg, #38393b, #2c2d2f 73%);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.battle-summary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.34;
+  background: repeating-radial-gradient(
+    ellipse at 115% 110%,
+    transparent 0 1.32em,
+    #ff717144 1.34em 1.39em,
+    transparent 1.41em 1.63em
+  );
+  mask-image: linear-gradient(144deg, transparent 55%, black);
+}
+.battle-tag {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  font-size: 0.87em;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-weight: 800;
+}
+.battle-heading h2 {
+  font:
+    700 2.8em/1 "Barlow Condensed",
+    sans-serif;
+  margin: 0.3em 0 0;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.battle-side {
+  --side: var(--ink);
+  padding-top: 1.2em;
+  border-top: 1px solid var(--line);
+}
+.battle-side.opponent {
+  --side: var(--accent);
+}
+.battle-side .battle-tag {
+  color: var(--side);
+}
+.battle-name {
+  margin-top: 0.32em;
+  font-weight: 800;
+  font-size: 1.45em;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.battle-stats {
+  margin-top: 0.22em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  word-spacing: 0.12em;
+}
+.battle-side progress {
+  display: block;
+  width: 100%;
+  height: 0.45em;
+  appearance: none;
+  margin-top: 0.8em;
+}
+.battle-side progress::-webkit-progress-bar {
+  background: var(--line);
+  border-radius: 1em;
+  overflow: hidden;
+}
+.battle-side progress::-webkit-progress-value {
+  background: var(--side);
+}
+.battle-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 1.3em;
+  margin: -0.6em;
+  padding: 0.6em;
+}
+.battle h3 {
+  display: flex;
+  align-items: center;
+  color: var(--accent);
+  font-size: 1.12em;
+  font-weight: 800;
+  gap: 0.6em;
+  margin: 0;
+  grid-column: 1/-1;
+}
+.battle h3::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+  margin-left: 0.5em;
+}
+.battle-notes p {
+  font-size: 1em;
+  line-height: 1.48;
+  color: var(--ink);
+  margin: 0;
+}
+.battle-report {
+  flex-grow: 1;
+}
+.battle-report .battle-notes p {
+  font-size: 1.17em;
+  padding-block: 0.8em;
+}
+.battle-report .battle-notes p + p {
+  border-top: 1px solid var(--line);
+}
+.battle-group {
+  display: grid;
+  gap: 1em;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.battle-group[data-group="Team"] {
+  flex-grow: 1;
+  grid-template-rows: auto;
+  grid-auto-rows: minmax(5em, 1fr);
+}
+.battle-group[data-group="Team"] .battle-label {
+  font-size: 1.35em;
+}
+.battle-group button {
+  display: flex;
+  gap: 1em;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.5em;
+  padding: 0.75em 1.15em;
+  border-radius: 0.9em;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+  scroll-margin: 0.65em;
+  color: var(--ink);
+  text-align: left;
+}
+.battle-group button > svg {
+  flex: none;
+  color: var(--muted);
+}
+.battle-label {
+  font-size: 1.2em;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.battle-detail {
+  display: block;
+  font-size: 0.95em;
+  color: var(--muted);
+  margin-top: 0.32em;
+}
+.battle-group button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px #a0595c;
+  background: var(--tint);
+}
+.battle-group button[aria-pressed="true"] > svg {
+  color: var(--ink);
+  border-radius: 50%;
+  padding: 0.18em;
+  background: var(--red);
+  stroke-width: 3;
+}
+.battle-group button.battle-command {
+  grid-column: 1/-1;
+  background: var(--raised);
+  color: var(--ink);
+}
+.battle-group .battle-command > svg,
+.battle-group .battle-command .battle-detail {
+  color: var(--ink);
+}
+.battle-group button[data-active="true"]:enabled {
+  outline: 0.2em solid var(--focus);
+  outline-offset: 0.2em;
+}
+.battle-group .battle-command[data-active="true"]:enabled {
+  background: var(--red);
+}
+.battle-group button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.battle-group[data-group="Team"] {
+  counter-reset: member;
+}
+.battle-group[data-group="Team"] .battle-option {
+  counter-increment: member;
+  background-image: radial-gradient(
+    ellipse at 105% -40%,
+    #c9163208,
+    transparent 67%
+  );
+}
+.battle-group[data-group="Team"] .battle-option:last-child:nth-child(even) {
+  grid-column: 1 / -1;
+}
+.battle-group[data-group="Team"] .battle-option::before {
+  content: counter(member, decimal-leading-zero);
+  display: grid;
+  place-content: center;
+  color: var(--accent);
+  border: 1px solid var(--line);
+  font:
+    700 1.6em/1 "Barlow Condensed",
+    sans-serif;
+  width: 1.68em;
+  height: 1.68em;
+  border-radius: 0.42em;
+  flex-shrink: 0;
+}
+.battle-group[data-group="Team"] .battle-option[aria-pressed="true"]::before {
+  background-color: var(--red);
+  color: var(--ink);
+}
+.battle-group[data-group="Team"] .battle-option > span:not(.art-disc) {
+  flex: 1;
+}

@@ -1,0 +1,56 @@
+VORTEX COUCH     0.2.2     Windows x64
+An unofficial desktop client for the live Pokémon Vortex website
+
+1. Close Vortex Couch completely before starting this build.
+   In the portable folder, run VortexCouch.exe and keep its files together.
+   Sunshine can launch that EXE directly. Use its folder as the working
+   directory and Cover.png as the Moonlight cover image.
+   For the single EXE, run VortexCouch-0.2.2-Windows-x64.exe directly.
+   It contains the runtime and app. No previous version is needed.
+   This build is unsigned. Keep Windows protection on.
+
+   The app opens in full screen. Launching VortexCouch.exe again restores
+   full screen on the same window. F11 or Alt+Enter toggles desktop mode.
+
+2. This app requires an internet connection and a Vortex session.
+   Choose a destination. If you need to sign in, the app opens sign-in
+   first and continues to your choice when the session is confirmed.
+   Pokédex and Inventory open on demand. Images stay on the active site
+   page. Some images may appear as initials, a symbol or text.
+
+3. On a personal Windows PC, use Q from Home to reach System > Sign in.
+   Type normally or open the on-screen keyboard with Cross or F2 while a
+   field is focused. Use R1 or Tab for the next field, then Cross or Enter
+   on Log in. F1 returns to the menu. Open Explore for the live map.
+
+4. Auto sign-in starts enabled when Windows encryption is available.
+   With it enabled, a successful new manual login saves encrypted credentials
+   for later use. System > Auto sign-in shows On · Saved when ready. A still
+   valid session from an old version has no saved password until you sign in
+   again. For a shared PC, turn this off before login. Turning it off deletes
+   the saved login. Use System > Sign out and confirm to also clear the local
+   session. Closing the window keeps the session.
+
+Menu     Q/E or L1/R1 change tabs. Arrow keys or D-pad move. Enter or Cross
+         selects. H or Triangle shows help.
+Login    F2 or Cross opens the keyboard. Square deletes, Triangle shifts,
+         L1 switches symbols, R1 advances, Circle closes. Choose TR for Turkish.
+Explore  Use the live map's arrows or WASD and Space. Prefer native gamepad
+         mode. System > Map input switches to WASD and Space for mapped input.
+Pages    Choose a control with arrows or D-pad. Tab/Shift+Tab or R2/L2 cycle
+         through controls. Enter or Cross selects. Q/E or L1/R1 scroll.
+         The red outline shows focus. A check marks a selected site choice.
+         Choosing a move never sends Attack automatically.
+Return   F1 or Options opens the menu. R or Square resumes from the menu,
+         or refreshes the controls on a page. F11 toggles full screen.
+
+Battle   The checkmark shows your choice. Select Continue and press Enter
+         or Cross once to start. If the page stays unchanged and the prompt
+         offers keyboard input, confirm Continue again to try that method.
+         The app will never retry a battle command automatically.
+
+If a sign-in check appears, complete it yourself. A mouse may be needed.
+If a screen cannot be recognized, press R, then F1 to return to the menu.
+Unsupported site layouts, verification challenges and pop-ups can block a flow.
+Do not confirm a transaction if its target or details are missing.
+The app does not pause an online battle. Use at your own account risk.

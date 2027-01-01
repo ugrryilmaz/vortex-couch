@@ -1,0 +1,71 @@
+.art-disc {
+  width: 3.15em;
+  height: 3.15em;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: #292a2c;
+  box-shadow: inset 0 0 0 1px var(--line);
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  overflow: hidden;
+  color: var(--ink);
+  align-self: center;
+}
+.art-disc img,
+.art-disc > svg {
+  width: 80%;
+  height: 80%;
+  object-fit: contain;
+}
+.art-disc > b {
+  font: 700 1.55em "Barlow Condensed";
+  letter-spacing: 0.015em;
+}
+.reader-actions button > .art-disc,
+.battle-group button > .art-disc {
+  flex: 0 0 auto;
+}
+.reader-actions button > .art-disc + div,
+.battle-group button > .art-disc + span {
+  flex: 1;
+}
+.reader-actions button .art-disc > svg {
+  width: 72%;
+  height: 72%;
+}
+.battle-side .art-partner {
+  float: right;
+  width: 4.6em;
+  height: 4.6em;
+  margin-left: 0.5em;
+}
+.battle-side:after {
+  content: "";
+  display: table;
+  clear: both;
+}
+.battle-group[data-group="Team"] .battle-option:has(.art-disc):before {
+  display: none;
+}
+.battle-group[data-group="Team"] .battle-option .art-disc {
+  width: 4.8em;
+  height: 4.8em;
+}
+.battle-group[data-group="Items"] .battle-option {
+  padding-block: 0.42em;
+}
+.battle-group[data-group="Items"] .art-disc {
+  width: 2.6em;
+  height: 2.6em;
+}
+.battle-group button[data-active="true"] .art-disc,
+.reader-actions .hot .art-disc {
+  outline: 1px solid #ff898988;
+}
+
+.reader-notes p:has(.art-disc) {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+}

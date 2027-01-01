@@ -1,0 +1,258 @@
+/* Inserted with user origin. No remote sheet, image, font or DOM copies. */
+html.vc-auth-leaving,
+html.vc-auth {
+  all: initial !important;
+  display: block !important;
+  background: var(--vc-surface) !important;
+  overflow: hidden !important;
+  color-scheme: dark !important;
+  font:
+    600 min(1vw, 1.77778vh)/1.3 "Segoe UI",
+    Arial,
+    sans-serif !important;
+  --vc-red: #bd1016;
+  --vc-red-dark: #a50e14;
+  --vc-red-border: #cf6669;
+  --vc-focus: #ff777a;
+  --vc-surface: #242527;
+  --vc-panel: #323335;
+  --vc-field: #1e1f21;
+  --vc-ink: #e8e6e2;
+  --vc-muted: #c1c0be;
+  --vc-border: #8a8b8e;
+}
+
+html.vc-auth-leaving body {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+html.vc-auth body {
+  all: initial !important;
+  position: fixed !important;
+  inset: 0 !important;
+  background: linear-gradient(150deg, #2b2c2e, var(--vc-surface)) !important;
+  font-size: 0 !important;
+  color: transparent !important;
+  overflow: hidden !important;
+}
+
+/* Keep the original login fields and verification widgets. Preserve the provider’s own hidden and visible states, including detached popups. */
+html.vc-auth
+  body
+  :not(
+    .vc-auth-path,
+    .vc-form,
+    .vc-username,
+    .vc-password,
+    .vc-submit,
+    .vc-check-path,
+    .vc-check,
+    .vc-check *,
+    .vc-check-layer,
+    .vc-check-layer *
+  ),
+html.vc-auth body :not(.vc-form)::before,
+html.vc-auth body :not(.vc-form)::after,
+html.vc-auth.vc-unavailable body * {
+  display: none !important;
+}
+
+html.vc-auth .vc-auth-path {
+  all: unset !important;
+  display: contents !important;
+  visibility: hidden !important;
+}
+
+html.vc-auth::before,
+html.vc-auth::after,
+html.vc-auth body::before,
+html.vc-auth body::after,
+html.vc-auth .vc-form::before,
+html.vc-auth .vc-form::after {
+  all: initial !important;
+  position: fixed !important;
+  z-index: 1 !important;
+  left: calc(50% - 41rem) !important;
+  font:
+    600 1.4rem/1.35 "Segoe UI",
+    Arial,
+    sans-serif !important;
+  color: var(--vc-ink) !important;
+  pointer-events: none !important;
+}
+
+html.vc-auth::before {
+  content: "VORTEX   COUCH" !important;
+  top: 7vh !important;
+  color: var(--vc-focus) !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.18em !important;
+}
+
+html.vc-auth::after {
+  content: "F2 / ✕   Keyboard        Tab   Next field        Enter   Sign in        F1   Menu" !important;
+  white-space: pre-wrap !important;
+  max-width: 39rem !important;
+  bottom: 7vh !important;
+  font-size: 1.18rem !important;
+  color: var(--vc-muted) !important;
+}
+
+html.vc-auth.vc-remember::after {
+  content: "Auto sign-in on this PC   •   Turn off in System\A\A F2 / ✕   Keyboard        Tab   Next field        Enter   Sign in        F1   Menu" !important;
+}
+
+html.vc-auth body::before {
+  content: "Sign in" !important;
+  top: calc(50% - 7rem) !important;
+  font:
+    800 7.6rem/1 "Segoe UI",
+    Arial,
+    sans-serif !important;
+  letter-spacing: -0.065em !important;
+}
+
+html.vc-auth body::after {
+  content: "Pokémon Vortex   /   Trainer account" !important;
+  white-space: pre-wrap !important;
+  top: calc(50% + 2.25rem) !important;
+  width: 35rem !important;
+  color: var(--vc-muted) !important;
+}
+
+html.vc-auth.vc-auth-error body::after,
+html.vc-auth:has(.vc-form :user-invalid) body::after {
+  content: "Check your sign-in details and try again." !important;
+  color: var(--vc-focus) !important;
+}
+
+html.vc-auth.vc-unavailable::after {
+  content: "F1   Menu" !important;
+}
+
+html.vc-auth.vc-unavailable body::after {
+  content: "This sign-in page is unsupported. Press F1 to return to the menu." !important;
+}
+
+html.vc-auth.vc-verification body::after {
+  content: "Complete the verification to sign in." !important;
+}
+html.vc-auth.vc-verification:not(.vc-osk) body::before {
+  top: calc(50% - 13rem) !important;
+}
+html.vc-auth.vc-verification:not(.vc-osk) body::after {
+  top: calc(50% - 4rem) !important;
+}
+/* The website and provider retain input handling. Never force a hidden
+   challenge or a background iframe to display. */
+html.vc-auth .vc-check {
+  position: fixed !important;
+  top: calc(50% + 1rem) !important;
+  left: calc(50% - 41rem) !important;
+  max-width: 40vw !important;
+  z-index: 2 !important;
+  color: var(--vc-ink) !important;
+  font:
+    600 1.35rem/1.35 "Segoe UI",
+    Arial,
+    sans-serif !important;
+}
+html.vc-auth .vc-check:focus-within {
+  outline: 0.2rem solid var(--vc-focus) !important;
+  outline-offset: 0.4rem !important;
+}
+
+html.vc-auth .vc-form {
+  all: unset !important;
+  visibility: visible !important;
+  position: fixed !important;
+  top: calc(50% - 18rem) !important;
+  left: calc(50% + 1rem) !important;
+  width: 40rem !important;
+  height: 36rem !important;
+  border-radius: 2rem !important;
+  background: var(--vc-panel) !important;
+  box-shadow:
+    inset 0 0 0 1px #48494b,
+    0 1rem 4rem #0006 !important;
+}
+
+html.vc-auth .vc-form::before,
+html.vc-auth .vc-form::after {
+  position: absolute !important;
+  left: 3.5rem !important;
+  color: var(--vc-ink) !important;
+}
+
+html.vc-auth .vc-form::before {
+  content: "Username" !important;
+  top: 4rem !important;
+}
+
+html.vc-auth .vc-form::after {
+  content: "Password" !important;
+  top: 14.5rem !important;
+}
+
+html.vc-auth .vc-form :is(.vc-username, .vc-password, .vc-submit) {
+  all: revert !important;
+  visibility: visible !important;
+  appearance: none !important;
+  position: absolute !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  left: 3.5rem !important;
+  width: 33rem !important;
+  height: 5rem !important;
+  padding: 0 1.4rem !important;
+  border: 0.1rem solid var(--vc-border) !important;
+  border-radius: 0.95rem !important;
+  font:
+    600 1.6rem/1 "Segoe UI",
+    Arial,
+    sans-serif !important;
+  color: var(--vc-ink) !important;
+  background: var(--vc-field) !important;
+  outline: none !important;
+}
+
+html.vc-auth .vc-form .vc-username {
+  top: 7rem !important;
+}
+
+html.vc-auth .vc-form .vc-password {
+  top: 17.5rem !important;
+}
+
+html.vc-auth .vc-form :is(.vc-username, .vc-password)::placeholder {
+  color: var(--vc-muted) !important;
+  opacity: 1 !important;
+}
+
+html.vc-auth .vc-form .vc-submit {
+  top: 27rem !important;
+  border: none !important;
+  background: var(--vc-red) !important;
+  box-shadow: inset 0 0 0 1px var(--vc-red-border) !important;
+  color: var(--vc-ink) !important;
+  font-weight: 800 !important;
+  text-align: center !important;
+  cursor: pointer !important;
+}
+
+html.vc-auth .vc-form :is(.vc-username, .vc-password, .vc-submit):focus {
+  outline: 0.24rem solid var(--vc-focus) !important;
+  outline-offset: 0.28rem !important;
+}
+
+html.vc-auth .vc-form .vc-submit:enabled:hover {
+  background: var(--vc-red-dark) !important;
+}
+
+html.vc-auth .vc-form :disabled {
+  background: #404144 !important;
+  color: var(--vc-muted) !important;
+  box-shadow: none !important;
+  cursor: default !important;
+}
