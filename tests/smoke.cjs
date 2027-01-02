@@ -390,17 +390,29 @@ app
     await key("E");
     await key("Enter");
     await see("Indigo");
+    // Windows can move focus to a different app during a long 4K run.
+    // Restore only the window. The client must focus its own Couch view.
+    if (!win.isFocused()) win.focus();
+    await until(() => win.isFocused() && shell.isFocused());
     assert.equal(await js("document.hasFocus()"), true);
-    const press = async (n) => {
-      await js("buttons=[" + n + "];true");
-      await wait(260);
-      await js("buttons=[];true");
-      await wait(240);
+    // A software-rendered 4K frame can outlast a simulated tap. Hold each
+    // state until the focused renderer has actually polled the controller.
+    const controller = async (run) => {
+      await run(
+        'window.buttons=[];window.samples=0;navigator.getGamepads=()=>{samples++;return [{mapping:"standard",axes:[0,0,0,0],buttons:Array.from({length:18},(_,i)=>({pressed:buttons.includes(i)}))}]};true',
+      );
+      const sample = async (buttons) => {
+        await run("buttons=" + JSON.stringify(buttons) + ";samples=0");
+        await until(() => run("samples >= 2"));
+      };
+      return async (...buttons) => {
+        if (!win.isFocused()) win.focus();
+        await sample([]);
+        await sample(buttons);
+        await sample([]);
+      };
     };
-    await js(
-      'window.buttons=[];navigator.getGamepads=()=>[{mapping:"standard",axes:[0,0,0,0],buttons:Array.from({length:18},(_,i)=>({pressed:buttons.includes(i)}))}];true',
-    );
-    await wait(250);
+    const press = await controller(js);
     await press(15);
     await until(() =>
       js('document.querySelector(".hot")?.innerText.includes("Johto")'),
@@ -421,7 +433,13 @@ app
         'document.querySelector(".card.selected h2")?.innerText==="Gym battles"',
       ),
     );
-    await key("Escape");
+    await press(3);
+    await see("Close guide");
+    await press(1);
+    await until(() => js('!document.querySelector("aside")'));
+    await press(1);
+    await until(() => js('!!document.querySelector(".hero.selected")'));
+    console.log("PASS: Triangle opens the guide, Circle goes back");
     await key("Down");
     await key("Right");
     await key("Right");
@@ -444,6 +462,12 @@ app
     await key("Q");
     await key("Right");
     await key("Right");
+    await key("Enter");
+    await see("Sign out on this PC?");
+    await press(1);
+    await until(() => js('!document.querySelector("aside")'));
+    await see("Resume last screen");
+    console.log("PASS: Circle cancels sign-out");
     await key("Enter");
     await see("Sign out on this PC?");
     await key("Enter");
@@ -480,16 +504,7 @@ app
     );
     const isolated = (code) =>
       web.executeJavaScriptInIsolatedWorld(999, [{ code }]);
-    await isolated(
-      'window.keys=[];navigator.getGamepads=()=>[{mapping:"standard",axes:[0,0,0,0],buttons:Array.from({length:18},(_,i)=>({pressed:keys.includes(i)}))}];true',
-    );
-    const tap = async (i) => {
-      await isolated("keys=[" + i + "];true");
-      await wait(280);
-      await isolated("keys=[];true");
-      await wait(255);
-    };
-    await wait(220);
+    const tap = await controller(isolated);
     await tap(0);
     await tap(0);
     await until(() => site('document.activeElement.value==="q"'));
@@ -504,7 +519,8 @@ app
     );
     await tap(5);
     await until(() => site('document.activeElement.type==="submit"'));
-    await tap(0);
+    // Submitting navigates away and destroys this isolated world.
+    await isolated("buttons=[0];true");
     await see("Sample entry");
     assert.equal(countPath("/pokedex/"), 2);
     await until(() =>

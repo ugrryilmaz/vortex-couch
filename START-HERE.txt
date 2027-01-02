@@ -47,6 +47,9 @@ Pages    Choose a control with arrows or D-pad. Tab/Shift+Tab or R2/L2 cycle
          through controls. Enter or Cross selects. Q/E or L1/R1 scroll.
          The red outline shows focus. A check marks a selected site choice.
          Choosing a move never sends Attack automatically.
+Evolve   Cross toggles Replace attacks. Off keeps your current attacks.
+         On uses the evolved form's attacks. Press Right and select Evolve
+         to review. Select Continue to confirm or Cancel to go back.
 Return   F1 or Options opens the menu. R or Square resumes from the menu,
          or refreshes the controls on a page. F11 toggles full screen.
 
@@ -54,6 +57,9 @@ Battle   The checkmark shows your choice. Select Continue and press Enter
          or Cross once to start. If the page stays unchanged and the prompt
          offers keyboard input, confirm Continue again to try that method.
          The app will never retry a battle command automatically.
+         Cross confirms Attack or Use Item. Optionally hold the right stick
+         to position the press within the focused button. A cancelled click
+         keeps you on the same screen. Check HP before taking another action.
 
 If a sign-in check appears, complete it yourself. A mouse may be needed.
 If a screen cannot be recognized, press R, then F1 to return to the menu.

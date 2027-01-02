@@ -42,7 +42,7 @@ import Landscape from "./Landscape";
 import "./style.css";
 import { clearArtwork } from "./Artwork";
 import { Desk } from "./Desk";
-import type { State } from "./surface";
+import type { State, Contact } from "./surface";
 const api = window.couch;
 const groups = [
   "Home",
@@ -136,7 +136,10 @@ function App() {
     [pad, P] = useState(false),
     [notice, N] = useState("");
   const [confirm, confirmExit] = useState(false);
-  const activeInput = React.useRef<(k: string) => void>(() => {});
+  const activeInput = React.useRef<(k: string, contact?: Contact) => void>(
+    () => {},
+  );
+  const contactMarker = React.useRef<HTMLSpanElement>(null);
   const home = group === 0;
   const list = cards[group];
   const system = group === systemTab,
@@ -169,7 +172,7 @@ function App() {
       api.send("open", name);
     }
   }
-  function action(k: string) {
+  function action(k: string, contact?: Contact) {
     if (s.signingOut) return;
     if (confirm) {
       if (k === "Enter") {
@@ -188,7 +191,7 @@ function App() {
         H(true);
         return;
       }
-      if (s.view === "couch" && s.surface) activeInput.current(k);
+      if (s.view === "couch" && s.surface) activeInput.current(k, contact);
       else if (k === "Escape" || k === "F1") api?.send("home");
       return;
     }
@@ -302,6 +305,21 @@ function App() {
             : y > 0
               ? "ArrowDown"
               : "ArrowUp";
+      // The right stick belongs to the focused battle button only. Sample
+      // the visible position and Cross together, without moving the OS mouse.
+      let contact: Contact | undefined;
+      const marker = contactMarker.current;
+      if (marker) {
+        const [, , rx = 0, ry = 0] = p.axes;
+        const held = Math.hypot(rx, ry) > 0.18;
+        const x = held ? 0.5 + rx * 0.4 : 0.5;
+        const y = held ? 0.5 + ry * 0.4 : 0.5;
+        const left = x * 100 + "%",
+          top = y * 100 + "%";
+        if (marker.style.left !== left) marker.style.left = left;
+        if (marker.style.top !== top) marker.style.top = top;
+        if (held) contact = { x, y };
+      }
       if (prev) {
         const keys = [
           "Enter",
@@ -322,7 +340,7 @@ function App() {
           "ArrowRight",
         ];
         const i = next.findIndex((v, j) => v && !prev?.[j] && !!keys[j]);
-        if (i >= 0) ref.current(keys[i]);
+        if (i >= 0) ref.current(keys[i], i === 0 ? contact : undefined);
         else if (d && d !== stick) ref.current(d);
       }
       prev = next;
@@ -387,10 +405,16 @@ function App() {
             }
             surface={s.surface}
             activeInput={activeInput}
+            contactMarker={contactMarker}
             menu={() => api?.send("home")}
             pad={pad}
-            perform={(a, value) =>
-              api?.send("perform", { id: a.id, rev: s.surface!.rev, value })
+            perform={(a, value, contact) =>
+              api?.send("perform", {
+                id: a.id,
+                rev: s.surface!.rev,
+                value,
+                contact,
+              })
             }
           />
         ) : (

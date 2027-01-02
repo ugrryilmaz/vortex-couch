@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | Move | Arrows | D-pad or left stick |
 | Select | Enter or Space | Cross |
+| Position a press inside a focused battle button | Mouse | Right stick while pressing Cross |
 | Back | Esc | Circle |
 | Menu | F1 | Options |
 | Explore tab from Home | E | R1 |

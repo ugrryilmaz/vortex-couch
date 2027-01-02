@@ -133,7 +133,7 @@ else
         !committed ||
         view !== "couch" ||
         !surface ||
-        req?.id !== surface.rev ||
+        req?.id !== (surface.mediaRev ?? surface.rev) ||
         !Array.isArray(req.slots) ||
         req.slots.length > 64
       )
@@ -154,7 +154,7 @@ else
         !signedIn ||
         !playing ||
         view !== "couch" ||
-        req.id !== surface?.rev ||
+        req.id !== (surface?.mediaRev ?? surface?.rev) ||
         req.seq !== inlineSeq ||
         !Array.isArray(req.visible)
       )
@@ -277,7 +277,7 @@ else
         committed &&
         view === "couch" &&
         surface &&
-        inlineRev === surface.rev;
+        inlineRev === (surface.mediaRev ?? surface.rev);
       if (!inline && inlineRev) {
         inlineRev = "";
         if (!web.isDestroyed()) web.send("hide-inline");
@@ -676,6 +676,14 @@ else
       });
     for (const wc of [shell, web])
       wc.on("before-input-event", (e, k) => {
+        if (
+          wc === web &&
+          battle.attacking &&
+          (k.key === "Enter" || k.key === " ")
+        ) {
+          e.preventDefault();
+          return;
+        }
         if (k.type !== "keyDown" || k.isAutoRepeat) return;
         if (
           k.key === "F8" &&
@@ -768,9 +776,23 @@ else
           return;
         if (battle.enabled(surface, action)) {
           if (!win.isFocused() || !panel.getVisible()) return;
+          const contact = arg.contact;
+          if (
+            contact !== undefined &&
+            (!contact ||
+              ![contact.x, contact.y].every(
+                (n) => Number.isFinite(n) && n >= 0 && n < 1,
+              ))
+          )
+            return;
           const command = battle.begin(surface, action);
           diagnostic?.forwarded(command.keyboard ? "keyboard" : "pointer");
-          web.send("perform", { rev: arg.rev, id: action.id, ...command });
+          web.send("perform", {
+            rev: arg.rev,
+            id: action.id,
+            contact,
+            ...command,
+          });
           return;
         }
         battle.clear();

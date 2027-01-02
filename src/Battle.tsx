@@ -13,13 +13,14 @@ import {
   Swords,
   UsersRound,
 } from "lucide-react";
-import type { Action, Surface } from "./surface";
+import type { Action, Surface, Contact } from "./surface";
 import "./battle.css";
 
 type BattleProps = {
   surface: Surface;
   active: string;
-  onChoose: (action: Action) => void;
+  onChoose: (action: Action, contact?: Contact) => void;
+  contactMarker?: React.RefObject<HTMLSpanElement | null>;
   onFocus: (id: string) => void;
 };
 
@@ -62,7 +63,13 @@ function Status({
   );
 }
 
-export function Battle({ surface, active, onChoose, onFocus }: BattleProps) {
+export function Battle({
+  surface,
+  active,
+  onChoose,
+  onFocus,
+  contactMarker,
+}: BattleProps) {
   const { title, lines, kind, actions, player, enemy } = surface;
   const busy = surface.busy || surface.submitting;
   const PhaseIcon = kind === "result" ? Flag : Swords;
@@ -136,7 +143,14 @@ export function Battle({ surface, active, onChoose, onFocus }: BattleProps) {
                     data-active={active === a.id}
                     aria-pressed={toggle ? !!a.selected : undefined}
                     disabled={busy || a.disabled}
-                    onClick={() => onChoose(a)}
+                    onClick={(e) => {
+                      if (a.type !== "button" || !e.detail) return onChoose(a);
+                      const box = e.currentTarget.getBoundingClientRect();
+                      onChoose(a, {
+                        x: (e.clientX - box.left) / box.width,
+                        y: (e.clientY - box.top) / box.height,
+                      });
+                    }}
                     onMouseMove={() => !a.disabled && !busy && onFocus(a.id)}
                   >
                     {name === "Moves" &&
@@ -165,6 +179,19 @@ export function Battle({ surface, active, onChoose, onFocus }: BattleProps) {
                         <span className="battle-detail">{a.detail}</span>
                       )}
                     </span>
+                    {contactMarker &&
+                      a.type === "button" &&
+                      active === a.id &&
+                      /^(attack|use (?:an? )?item|continue|start (?:the )?battle|fight)\b/i.test(
+                        a.label,
+                      ) && (
+                        <span className="battle-contact" aria-hidden>
+                          Right stick
+                          <span>
+                            <span ref={contactMarker} />
+                          </span>
+                        </span>
+                      )}
                     <Marker aria-hidden />
                   </button>
                 );

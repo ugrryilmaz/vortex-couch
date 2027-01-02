@@ -56,8 +56,9 @@ Returning from a game page keeps the menu tab and card you opened. Press Esc or 
 - **All Pokémon** groups recognizable cards by individual Pokémon. Select a member to see its level and available actions. Release, sale and trade listing each ask for confirmation. Cancel is selected initially. If the client cannot identify the target Pokémon, those three actions stay disabled.
 - **Trainer battle** separates the search and random opponent forms from the training account list. Opening this page or Special battles does not start a battle.
 - **My team** shows each member once. Select a name to read its level, experience and attacks. Press Right to reach that member's controls. Changing the highlighted member is local. The slot picker names the member and closes if the team data changes. If an action produces no visible change, refresh the controls before deciding whether to try again.
+- **Evolution** compares both forms side by side and highlights changed attacks. The **Replace attacks** switch follows the site's checkbox. Off keeps your current moves. On uses the evolved form's moves. Press Right and select **Evolve** to review the result. The confirmation starts on **Cancel**. Only **Continue** submits the form.
 - **Move types** appear as color-coded icons in My team, Change attacks and battle choices. Explicit type labels and variants such as Hidden Power (Ice) take priority. The fallback name-to-type mapping comes from [PokéAPI move data](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/moves.csv). It requires no network calls. Unrecognized moves without a type label stay unmarked.
-- **Battle** requires separate confirmations. Check the selected team member and press Continue once. If nothing changes, check the site state before using the keyboard fallback. Refreshing controls does not submit another action.
+- **Battle** requires separate confirmations. Check the selected team member and press Continue once. A checkmark marks the selected move or item. Press Cross on Attack or Use Item to confirm. The right stick optionally positions the press within the highlighted button. The client stays on the battle screen if Vortex cancels a click. Check HP and the turn log before deciding whether to act again. Refreshing controls does not submit an action.
 - **Artwork** comes from the active site document on demand. Missing images can use generic icons, initials or [optional local artwork](Artwork/README.txt). Personal files in `Artwork/Items` and `Artwork/Pokemon` stay out of Git.
 
 ## Development and verification
@@ -71,14 +72,16 @@ Close the live app and run the following checks sequentially. The Electron fixtu
 | `npm.cmd test` | Build, navigation policy, credential lifecycle, artwork and window behavior |
 | `npm.cmd run test:diagnose` | Shop images, independent scrolling, selection, F8 comparison and sanitized events |
 | `npm.cmd run test:roster` | Team details, per-member actions, slot editor, same-site links and unchanged screens |
+| `npm.cmd run test:evolution` | Side-by-side attacks, replacement switch and separate confirmation at 1080p and 4K |
 | `npm.cmd run test:pages` | Inventory rows, Pokédex entries, battle menus, saved teams, social restrictions and collection confirmations |
 | `npm.cmd run test:battle` | Team selection, controller input, blocked actions and explicit retry |
+| `npm.cmd run test:attack` | Move and item confirmation, cancelled clicks, stable artwork and 1080p/4K battle layouts |
 | `npm.cmd run smoke` | Sign-in, native map, battle, controller, image slots, logout and offline recovery |
 | `npm.cmd run test:map` | Frame intervals and synthetic key timing on a scrolling canvas |
 | `npm.cmd run test:explore` | Explore cards, location panel, image sizes, keyboard and controller navigation, account form isolation and graphics cancellation |
 
 To test a fresh package, run `npm.cmd run pack:win` first and set `$env:VC_TEST_PACKAGE = "1"` before running smoke. Clear it with `Remove-Item Env:VC_TEST_PACKAGE` afterwards. The map probe measures animation callbacks. Server, stream and display latency are outside its scope.
 
-**Verification status.** All 22 game destinations were opened during the Windows review. After installation, live checks confirmed item-specific Inventory actions, the All Pokémon layout, separate trainer search and random opponent controls, and menu tab retention. Earlier live checks covered Explore, matching images for eight Pokémart items, team member selection, canceling a slot change and opening Change attacks. Isolated page and team scenarios ran at 1080p and 4K. The packaged fullscreen 4K test used slower simulated input with pointer movement isolated. A real purchase, the live battle Continue transition, physical DualSense input and Apple TV streaming remain unverified.
+**Verification status.** All 22 game destinations were opened during the Windows review. Live checks covered Inventory, All Pokémon, trainer search, menu tab retention, Explore, Pokémart images, team selection, cancelling a slot change and Change attacks. Continue reached move selection. Some live Attack clicks were cancelled by the site before submission. The offline tests cover this case, single controller confirmations for Attack and Use Item, and stable artwork at move selection. A real purchase and Apple TV streaming remain unverified.
 
 See [known limitations](KNOWN-ISSUES.md) and [architecture](ARCHITECTURE.md). The website can change independently. Review the [service rules](https://www.pokemon-vortex.com/signup/) before use. This project is unaffiliated with Vortex, Nintendo and The Pokémon Company.

@@ -639,6 +639,17 @@
     }
     if (kind === "team") collectTeam();
     collectControls();
+    if (kind === "attack") {
+      const moves = actions.filter(
+        (a) => a.group === "Moves" && a.type === "choice",
+      );
+      const selectedMove = moves.find((a) => a.selected && !a.disabled);
+      for (const a of actions) {
+        if (!moves.length || a.type !== "button" || !/^attack\b/i.test(a.label))
+          continue;
+        if (!selectedMove) a.disabled = true;
+      }
+    }
     page.lines.push(...linesOf(root, skip));
     if (kind !== "page") {
       const alert = [
@@ -651,7 +662,18 @@
         if (!page.lines.includes(page.alert)) page.lines.unshift(page.alert);
       }
     }
-    if (kind === "page") {
+    if (kind === "page" && /^evolve your /i.test(page.title))
+      evolutionView(page, targets, root, {
+        visible,
+        mediaFor,
+        moveHint,
+        caption,
+        linesOf,
+        secret,
+        add,
+        disabled,
+      });
+    if (kind === "page" && !page.evolution) {
       teamView(page, targets, headings, root, mediaFor);
       collectionView(page, targets, headings, root, mediaFor, {
         caption,
@@ -763,10 +785,14 @@
       current = null;
       return;
     }
+    const sameArtwork =
+      current &&
+      current.images.size === next.images.size &&
+      [...current.images].every(([id, img]) => next.images.get(id) === img);
     if (
       current &&
       current.signature === next.signature &&
-      [...current.images].every(([id, img]) => next.images.get(id) === img) &&
+      sameArtwork &&
       [...current.targets].every(([id, old]) => {
         const now = next.targets.get(id);
         return (
@@ -781,8 +807,19 @@
       return;
     }
     next.page.rev = documentId + "-" + ++serial;
+    // A radio selection needs a fresh command revision, but the same battle
+    // sprites can stay painted. A new image or screen always resets the mask.
+    if (
+      sameArtwork &&
+      current.page.kind === "attack" &&
+      next.page.kind === "attack"
+    )
+      next.page.mediaRev = current.page.mediaRev ?? current.page.rev;
     current = next;
-    globalThis.vcInlineMedia?.(next.page.rev, next.images);
+    globalThis.vcInlineMedia?.(
+      next.page.mediaRev ?? next.page.rev,
+      next.images,
+    );
     ipc.send("surface", next.page);
   }
   function schedule() {
@@ -792,14 +829,16 @@
   ipc.on("inspect", () => refresh(true));
   // Battle commands use the page's own visible input, including its focus,
   // pointer and form handlers. Never construct a submit or a network request.
+  let guardEvents;
   async function preparePress(el, report, request) {
+    guardEvents?.abort();
     const frame = () =>
       new Promise((resolve) => requestAnimationFrame(resolve));
     await frame();
     const hitPoint = () => {
       const box = el.getBoundingClientRect();
-      const x = Math.floor(box.left + box.width / 2),
-        y = Math.floor(box.top + box.height / 2);
+      const x = Math.floor(box.left + box.width * (request.contact?.x ?? 0.5)),
+        y = Math.floor(box.top + box.height * (request.contact?.y ?? 0.5));
       if (
         box.width < 1 ||
         box.height < 1 ||
@@ -836,6 +875,44 @@
       return report("stale");
     const point = hitPoint();
     if (!point || disabled(el) || !visible(el)) return report("blocked");
+    // Let the site paint its hover state with the original layout in place.
+    // Never send a press to an element that moved or changed on hover.
+    if (
+      current.page.kind === "attack" &&
+      /^attack\b/i.test(current.page.actions[Number(request.id)]?.label)
+    ) {
+      const hovered = await new Promise((resolve) => {
+        const done = (ok) => {
+          clearTimeout(timer);
+          ipc.removeListener("battle-hovered", receive);
+          resolve(ok);
+        };
+        const receive = (_, ticket) => {
+          if (ticket === request.ticket) done(true);
+        };
+        const timer = setTimeout(() => done(false), 750);
+        ipc.on("battle-hovered", receive);
+        report("hover", point);
+      });
+      if (!hovered) return report("blocked");
+      await frame();
+      await frame();
+      refresh();
+      if (
+        current?.page.rev !== request.rev ||
+        current.targets.get(request.id)?.el !== el
+      )
+        return report("stale");
+      const now = hitPoint();
+      if (
+        !now ||
+        now.x !== point.x ||
+        now.y !== point.y ||
+        disabled(el) ||
+        !visible(el)
+      )
+        return report("blocked");
+    }
     const canUseKeyboard = el.matches(
       'button,input[type="submit"],input[type="button"],a[href]',
     );
@@ -846,6 +923,7 @@
         return report("blocked");
     }
     const events = new AbortController();
+    guardEvents = events;
     const stop = () => events.abort();
     const capture = { capture: true, signal: events.signal };
     let blocked = false;
@@ -859,11 +937,16 @@
       } else if (event.type === "click") {
         report("click");
         // Submit and invalid events are fired by the default action of click.
-        setTimeout(stop, 0);
+        setTimeout(() => {
+          stop();
+          report("settled", { cancelled: event.defaultPrevented });
+        }, 0);
+      } else if (event.type === "keyup") {
+        stop();
       }
     };
     const types = request.keyboard
-      ? ["keydown", "keypress", "click"]
+      ? ["keydown", "keypress", "keyup", "click"]
       : ["pointerdown", "mousedown", "pointerup", "mouseup", "click"];
     for (const event of types) window.addEventListener(event, guard, capture);
     if (el.form) {

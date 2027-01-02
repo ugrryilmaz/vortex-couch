@@ -52,6 +52,7 @@ function createSession({ web, ses, root, read, trusted }) {
   const action = (a) => {
     if (!a) return "missing";
     if (/^continue\b/i.test(a.label)) return "continue";
+    if (/^attack\b/i.test(a.label)) return "attack";
     if (/\b(buy|purchase|checkout|order)\b/i.test(a.label)) return "buy";
     if (/pok.\s*ball/i.test(a.label)) return "ball";
     return label(a.type, ["button", "choice", "check", "select", "text"]);
@@ -138,10 +139,12 @@ function createSession({ web, ses, root, read, trusted }) {
       log("battle", {
         stage: label(m?.type, [
           "point",
+          "hover",
           "blocked",
           "stale",
           "click",
           "submit",
+          "settled",
           "invalid",
         ]),
       });
@@ -158,7 +161,7 @@ function createSession({ web, ses, root, read, trusted }) {
       return;
     if (inflight.size < 100) inflight.set(d.id, requestSource);
   });
-  const observe = (d) => {
+  const observe = (d, failed) => {
     const source = inflight.get(d.id);
     inflight.delete(d.id);
     if (!source || !read().signedIn || !allowed(d.url)) return;
@@ -167,11 +170,11 @@ function createSession({ web, ses, root, read, trusted }) {
       kind: d.resourceType,
       method: label(d.method, ["GET", "POST", "PUT", "PATCH", "DELETE"]),
       status: count(d.statusCode),
-      failed: !!d.error,
+      failed,
     });
   };
-  ses.webRequest.onCompleted(observe);
-  ses.webRequest.onErrorOccurred(observe);
+  ses.webRequest.onCompleted((d) => observe(d, false));
+  ses.webRequest.onErrorOccurred((d) => observe(d, true));
   return {
     state,
     ended() {

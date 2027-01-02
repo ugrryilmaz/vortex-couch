@@ -1,0 +1,138 @@
+.evolution {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0 0.4em 0.4em;
+  gap: 0.95em;
+  overflow-wrap: anywhere;
+}
+.evolution h2 {
+  font: 700 2.35em/1.1 "Barlow Condensed";
+}
+.evolution-comparison,
+.evolution-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3.1em;
+}
+.evolution-comparison {
+  position: relative;
+  flex: 1 0 auto;
+}
+.evolution-arrow {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: var(--accent);
+  width: 1.85em;
+  height: 1.85em;
+}
+.evolution-side,
+.evolution-controls button {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0.9em;
+  box-shadow: var(--shadow);
+}
+.evolution-side {
+  display: grid;
+  grid-template-rows: auto repeat(4, minmax(2.7em, 1fr));
+  padding: 0.85em;
+}
+.evolution-form,
+.evolution-selected,
+.evolution-move,
+.evolution-controls button {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+}
+.evolution-form {
+  padding: 0 0.4em 0.8em;
+  margin-bottom: 0.4em;
+  border-bottom: 1px solid var(--line);
+}
+.evolution-form .art-disc {
+  width: 4.3em;
+  height: 4.3em;
+}
+.evolution-form small {
+  font-size: 0.72em;
+}
+.evolution h3 {
+  margin: 0.12em 0 0;
+  font: 700 1.65em/1.2 "Barlow Condensed";
+}
+.evolution-selected {
+  margin-left: auto;
+  gap: 0.35em;
+  font-size: 0.82em;
+  color: var(--ink);
+}
+.evolution-selected svg {
+  color: var(--accent);
+}
+.evolution-move {
+  padding: 0.3em 0.9em;
+  font-weight: 800;
+  border-radius: 0.45em;
+}
+.evolution-move.changed {
+  background: var(--tint);
+  box-shadow: inset 0.17em 0 var(--accent);
+}
+.evolution-type {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.78em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.evolution-controls {
+  grid-template-columns: minmax(0, 2.3fr) 1fr;
+  gap: 1.1em;
+}
+.evolution-controls button {
+  font-weight: 800;
+  padding: 0.8em 1.25em;
+  scroll-margin: 0.4em;
+}
+.evolution-toggle > span:first-child {
+  margin-right: auto;
+}
+#evolution-result {
+  display: block;
+  font-weight: 600;
+  margin-top: 0.18em;
+  color: var(--muted);
+}
+.evolution-switch {
+  flex: none;
+  background: #626366;
+  border-radius: 2em;
+  width: 2.8em;
+  padding: 0.18em;
+}
+.evolution-switch::before {
+  content: "";
+  display: block;
+  width: 1.18em;
+  height: 1.18em;
+  background: var(--ink);
+  border-radius: 50%;
+}
+.evolution-toggle[aria-checked="true"] .evolution-switch,
+.evolution-controls .evolution-submit {
+  background: var(--red);
+  justify-content: center;
+}
+.evolution-toggle[aria-checked="true"] .evolution-switch::before {
+  margin-left: auto;
+}
+.evolution-controls button.hot {
+  outline: 0.16em solid var(--focus);
+  outline-offset: 0.12em;
+}
+.evolution-controls button:disabled {
+  opacity: 0.55;
+}

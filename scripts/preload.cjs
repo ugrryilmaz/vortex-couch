@@ -5,7 +5,7 @@ const files = ["auth", "keyboard", "inline", "surface", "pad"].map(
   (name) =>
     "(() => {\n" +
     (name === "surface"
-      ? ["page-context", "collection", "page-layout", name]
+      ? ["page-context", "collection", "page-layout", "evolution", name]
       : name === "pad"
         ? ["map-panels", "area", name]
         : [name]

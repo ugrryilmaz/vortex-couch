@@ -17,15 +17,17 @@ import {
   PencilLine,
   RefreshCcw,
 } from "lucide-react";
-import type { Surface, Action } from "./surface";
+import type { Surface, Action, Contact } from "./surface";
 import { Battle } from "./Battle";
+import { Evolution, evolutionResult } from "./Evolution";
 import { Roster, rosterActions } from "./Roster";
 import { MoveType, moveType } from "./MoveType";
 import "./desk.css";
 type Props = {
   surface: Surface;
-  activeInput: React.RefObject<(k: string) => void>;
-  perform: (a: Action, value?: string) => void;
+  activeInput: React.RefObject<(k: string, contact?: Contact) => void>;
+  contactMarker: React.RefObject<HTMLSpanElement | null>;
+  perform: (a: Action, value?: string, contact?: Contact) => void;
   menu: () => void;
   refresh?: () => void;
   pad: boolean;
@@ -226,12 +228,13 @@ function Page({
 export function Desk({
   surface: s,
   activeInput,
+  contactMarker,
   perform,
   menu,
   pad,
   refresh,
 }: Props) {
-  usePageImages(s.rev);
+  usePageImages(s.mediaRev ?? s.rev);
   const [member, setMember] = useState(0);
   const index = s.roster?.[member] ? member : 0;
   const actions = rosterActions(s, index);
@@ -262,12 +265,16 @@ export function Desk({
   const text = useRef<HTMLInputElement>(null);
   const active = pickable.some((a) => a.id === focus)
     ? focus
-    : (pickable.find((a) => a.selected) || pickable[0])?.id || "";
+    : (
+        pickable.find((a) => a.id === s.evolution?.toggleId) ||
+        pickable.find((a) => a.selected) ||
+        pickable[0]
+      )?.id || "";
   const action = pickable.find((a) => a.id === active);
   const pending = useRef<{
     rev: string;
-    next?: string;
-    teamLabel?: string;
+    next: Action;
+    choice: Action;
   } | null>(null);
   const focusChange = (id: string) => {
     F(id);
@@ -279,23 +286,19 @@ export function Desk({
     // Return to a local selection before accepting another command.
     if (s.roster && focus && !focus.startsWith("member-")) F("member-" + index);
     if (pending.current && s.rev !== pending.current.rev) {
-      if (
-        pending.current.next &&
-        (!pending.current.teamLabel ||
-          s.actions.some(
-            (a) =>
-              a.group === "Team" &&
-              a.selected &&
-              a.label === pending.current?.teamLabel,
-          )) &&
-        s.actions.some(
-          (a) =>
-            a.id === pending.current?.next &&
-            a.type === "button" &&
-            !a.disabled,
-        )
-      )
-        F(pending.current.next);
+      const { choice, next } = pending.current;
+      const selected = s.actions.find(
+        (a) =>
+          a.group === choice.group && a.selected && a.label === choice.label,
+      );
+      const buttons = s.actions.filter(
+        (a) =>
+          a.type === "button" &&
+          a.group === next.group &&
+          a.label === next.label &&
+          !a.disabled,
+      );
+      F(selected && buttons.length === 1 ? buttons[0].id : selected?.id || "");
       pending.current = null;
     }
     if (
@@ -335,7 +338,7 @@ export function Desk({
     );
     if (first) focusChange(first.id);
   };
-  const choose = (a: Action) => {
+  const choose = (a: Action, contact?: Contact) => {
     if (s.submitting || s.busy || a.disabled) return;
     focusChange(a.id);
     if (a.teamRole === "member" && a.member != null) {
@@ -368,13 +371,19 @@ export function Desk({
       pending.current = null;
       return;
     }
-    pending.current = {
-      rev: s.rev,
-      next: submit?.id,
-      teamLabel: a.group === "Team" ? a.label : undefined,
-    };
-    if (s.kind === "page" && a.type === "button") setWaiting(s.rev);
-    perform(a);
+    pending.current = submit
+      ? {
+          rev: s.rev,
+          next: submit,
+          choice: a,
+        }
+      : null;
+    if (
+      s.kind === "page" &&
+      (a.type === "button" || a.id === s.evolution?.toggleId)
+    )
+      setWaiting(s.rev);
+    perform(a, undefined, contact);
   };
   const resolveConfirm = (proceed: boolean) => {
     setConfirm(null);
@@ -420,7 +429,7 @@ export function Desk({
   const scroll = (down: boolean) => {
     const containers = Array.from(
       document.querySelectorAll<HTMLElement>(
-        ".roster-detail,.roster-list,.reader-notes,.battle-controls,.battle-summary,.reader-actions",
+        ".roster-detail,.roster-list,.reader-notes,.battle-controls,.battle-summary,.reader-actions,.evolution",
       ),
     );
     const part = containers.find((el) =>
@@ -431,7 +440,7 @@ export function Desk({
     if (part)
       part.scrollBy({ top: (down ? 1 : -1) * part.clientHeight * 0.75 });
   };
-  activeInput.current = (k: string) => {
+  activeInput.current = (k: string, contact?: Contact) => {
     if (confirm) {
       if (k === "Escape" || k === "F1") resolveConfirm(false);
       else if (k === "Enter") resolveConfirm(confirm.proceed);
@@ -477,7 +486,7 @@ export function Desk({
         scroll(k === "ArrowDown" || k === "ArrowRight");
       return;
     }
-    if (k === "Enter" && action) return choose(action);
+    if (k === "Enter" && action) return choose(action, contact);
     if (k === "Tab" || k === "prev") {
       const i = pickable.findIndex((a) => a.id === active);
       const id =
@@ -507,12 +516,14 @@ export function Desk({
   return (
     <>
       <div className="desk-body">
-        {s.roster ? (
+        {s.evolution ? (
+          <Evolution {...view} actions={s.actions} data={s.evolution} />
+        ) : s.roster ? (
           <Roster {...view} actions={actions} index={index} />
         ) : s.kind === "page" ? (
           <Page {...view} menu={menu} />
         ) : (
-          <Battle {...view} />
+          <Battle {...view} contactMarker={pad ? contactMarker : undefined} />
         )}
       </div>
       <footer>
@@ -542,7 +553,13 @@ export function Desk({
             <RefreshCcw />
           </button>
           <kbd>{pad ? "✕" : "Enter"}</kbd>
-          {pickable.length ? "Select" : "Menu"}
+          {s.evolution && action
+            ? action.type === "check"
+              ? "Toggle"
+              : "Review"
+            : pickable.length
+              ? "Select"
+              : "Menu"}
         </div>
       </footer>
       {confirm && confirm.rev === s.rev && (
@@ -555,17 +572,27 @@ export function Desk({
             <small>
               <TriangleAlert /> Confirm action
             </small>
-            <h2 id="confirm-action">{confirm.action.label}?</h2>
+            <h2 id="confirm-action">
+              {s.evolution
+                ? `Evolve ${s.evolution.before.name} into ${s.evolution.after.name}`
+                : confirm.action.label}
+              ?
+            </h2>
             <p>
-              {confirm.action.member != null
-                ? [
-                    s.roster?.[confirm.action.member]?.name,
-                    "#" + String(confirm.action.member + 1).padStart(2, "0"),
-                    s.roster?.[confirm.action.member]?.stats[0],
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")
-                : confirm.action.context || confirm.action.detail}
+              {s.evolution
+                ? evolutionResult(
+                    s.evolution,
+                    !!s.actions[Number(s.evolution.toggleId)].selected,
+                  )
+                : confirm.action.member != null
+                  ? [
+                      s.roster?.[confirm.action.member]?.name,
+                      "#" + String(confirm.action.member + 1).padStart(2, "0"),
+                      s.roster?.[confirm.action.member]?.stats[0],
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")
+                  : confirm.action.context || confirm.action.detail}
             </p>
             <p>This will send the action to Vortex.</p>
             <div className="vc-editor-bottom">

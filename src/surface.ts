@@ -1,3 +1,4 @@
+export type Contact = { x: number; y: number };
 export type Action = {
   id: string;
   label: string;
@@ -19,12 +20,26 @@ export type Action = {
   disabled?: boolean;
   options?: string[];
 };
+type EvolutionSide = {
+  name: string;
+  media?: string;
+  moves: { label: string; hint?: string }[];
+};
+export type EvolutionData = {
+  before: EvolutionSide;
+  after: EvolutionSide;
+  toggleId: string;
+  submitId: string;
+  notes: string[];
+};
 export type Surface = {
   rev: string;
+  mediaRev?: string;
   kind: "page" | "team" | "attack" | "turn" | "result";
   title: string;
   lines: string[];
   collection?: boolean;
+  evolution?: EvolutionData;
   roster?: {
     name: string;
     stats: string[];
@@ -76,7 +91,9 @@ declare global {
       ) => () => void;
       send: (
         cmd: string,
-        arg?: string | { id: string; rev: string; value?: string },
+        arg?:
+          | string
+          | { id: string; rev: string; value?: string; contact?: Contact },
       ) => void;
       listen: (fn: (s: State) => void) => () => void;
     };

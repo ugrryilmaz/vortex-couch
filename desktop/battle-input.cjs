@@ -49,14 +49,18 @@ function createBattleInput({
     display();
   }
   function begin(surface, action) {
+    const attack = surface.kind === "attack" && /^attack\b/i.test(action.label);
     const keyboard =
-      alternative?.rev === surface.rev && alternative.id === action.id;
+      !attack &&
+      alternative?.rev === surface.rev &&
+      alternative.id === action.id;
     clear();
     const job = (pending = {
       ticket: ++serial,
       id: action.id,
       rev: surface.rev,
       kind: surface.kind,
+      attack,
       phase: "locating",
       keyboard,
     });
@@ -74,7 +78,11 @@ function createBattleInput({
     notify();
     responseTimer = setTimeout(() => {
       if (pending !== job) return;
-      if (job.kind === "team" && job.canUseKeyboard && !keyboard) {
+      if (job.cancelled && job.phase === "click") {
+        finish(
+          "Vortex cancelled the click. Check the turn before confirming again.",
+        );
+      } else if (job.kind === "team" && job.canUseKeyboard && !keyboard) {
         finish("No change. Select Continue again to try keyboard input.", {
           rev: job.rev,
           id: job.id,
@@ -113,10 +121,20 @@ function createBattleInput({
     if (msg.type === "click" || msg.type === "submit") {
       if (job.phase === "locating") return;
       job.phase = msg.type;
+      // These signals are from capture listeners. Let the page's own click
+      // and submit handlers finish before moving focus back to Couch.
+      return;
+    }
+    if (
+      msg.type === "settled" &&
+      (job.phase === "click" || job.phase === "submit")
+    ) {
+      job.cancelled = msg.cancelled === true;
       release();
       return;
     }
-    if (msg.type !== "point" || job.phase !== "locating") return;
+    const hover = msg.type === "hover" && job.attack;
+    if ((!hover && msg.type !== "point") || job.phase !== "locating") return;
     const { x, y } = msg;
     const [width, height] = win.getContentSize();
     if (
@@ -136,9 +154,18 @@ function createBattleInput({
         "Controls changed. Check your selection and confirm again.",
       );
     }
-    job.phase = "pressing";
     if (!sending || !web.isFocused())
       return finish("Window focus changed. Confirm again.");
+    if (hover) {
+      if (job.hover) return;
+      job.hover = { x, y };
+      web.sendInputEvent({ type: "mouseMove", x, y });
+      web.send("battle-hovered", job.ticket);
+      return;
+    }
+    if (job.attack && (job.hover?.x !== x || job.hover?.y !== y))
+      return finish("Attack moved. Check your selection and confirm again.");
+    job.phase = "pressing";
     job.canUseKeyboard = msg.canUseKeyboard === true;
     if (job.keyboard) {
       if (!job.canUseKeyboard)
@@ -149,7 +176,7 @@ function createBattleInput({
       return;
     }
     const point = { x, y, button: "left", clickCount: 1 };
-    web.sendInputEvent({ type: "mouseMove", x, y });
+    if (!job.hover) web.sendInputEvent({ type: "mouseMove", x, y });
     web.sendInputEvent({ type: "mouseDown", ...point });
     web.sendInputEvent({ type: "mouseUp", ...point });
   }
@@ -165,6 +192,8 @@ function createBattleInput({
     } else if (
       pending &&
       ((next.alert && next.alert !== previous.alert) ||
+        next.player !== previous.player ||
+        next.enemy !== previous.enemy ||
         (next.kind !== "team" &&
           next.lines.join("\n") !== previous.lines.join("\n")))
     ) {
@@ -182,6 +211,9 @@ function createBattleInput({
     },
     get sending() {
       return sending;
+    },
+    get attacking() {
+      return !!pending?.attack;
     },
     get feedback() {
       return feedback;

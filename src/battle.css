@@ -210,6 +210,39 @@
   opacity: 0.55;
   cursor: default;
 }
+.battle[aria-busy="true"] .battle-group button:disabled {
+  opacity: 1;
+}
+.battle[aria-busy="true"] .battle-command[data-active="true"] {
+  background: var(--red);
+  outline: 0.2em solid var(--focus);
+  outline-offset: 0.2em;
+}
+.battle-contact {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+.battle-contact > span {
+  position: relative;
+  width: 4em;
+  height: 1.6em;
+  border: 1px solid currentColor;
+  border-radius: 0.4em;
+}
+.battle-contact > span > span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+}
 .battle-group[data-group="Team"] {
   counter-reset: member;
 }
